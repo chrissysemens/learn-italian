@@ -5,7 +5,8 @@ import type { ReviewMark, ReviewMeter } from '../../components/exercises/review'
 /** Sample content for the UI gallery (EXPO_PUBLIC_UI_GALLERY=true). Not used by the live app. */
 
 export const sampleTranslateEnIt = {
-    text: 'I lost my wallet, but then I found it.',
+    // Deliberately long: the worst case seen on device.
+    text: "I'm looking for a room in Rome. I have a contact: a student. He has a phone number and an email address. There is a small hotel near the station; a room costs 80 euros a night.",
 };
 
 export const sampleTranslateItEn = {

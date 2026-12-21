@@ -13,6 +13,7 @@ import { zodTextFormat } from 'openai/helpers/zod';
 //import { generatedExerciseSchema } from '@percoso/shared';
 import {
     completeContentSchema,
+    maxTranslationChars,
     translateEnItContentSchema,
 } from '@percoso/shared';
 import { exerciseGenerationPrompt } from './prompts/exercise-generation';
@@ -75,12 +76,27 @@ export const generateExercise = onCall(
 
             const config = generationConfigs[type];
 
-            const response = await openai.responses.parse({
+            // Translation passages must fit the learner's level (and the phone screen).
+            const maxChars = type === 'translate_en_it'
+                ? maxTranslationChars(request.data?.level)
+                : null;
+
+            const lengthRule = maxChars === null
+                ? null
+                : [
+                    'Length limit:',
+                    `- The English text must be at most ${maxChars} characters, including spaces and punctuation.`,
+                    '- Prefer one or two short sentences. Never exceed the limit.',
+                ].join('\n');
+
+            const generate = (extra: string[] = []) => openai.responses.parse({
                 model: 'gpt-6-luna',
 
                 instructions: [
                     exerciseGenerationPrompt,
                     ...config.prompts,
+                    ...(lengthRule ? [lengthRule] : []),
+                    ...extra,
                 ].join('\n\n'),
 
                 input: JSON.stringify(request.data),
@@ -93,11 +109,31 @@ export const generateExercise = onCall(
                 },
             });
 
-            const exercise = response.output_parsed;
+            let response = await generate();
+            let exercise = response.output_parsed;
+
+            // Models sometimes overshoot a length limit; retry with the overshoot spelled out.
+            for (let attempt = 1; maxChars !== null && attempt <= 2; attempt += 1) {
+                const text = exercise && 'text' in exercise ? exercise.text : '';
+                if (text.length <= maxChars) break;
+
+                console.warn('GENERATED TEXT TOO LONG', { length: text.length, maxChars, attempt });
+
+                response = await generate([
+                    `Your previous text was ${text.length} characters; the limit is ${maxChars}. Write a shorter text.`,
+                ]);
+                exercise = response.output_parsed;
+            }
 
             if (!exercise) {
                 throw new Error(
                     'OpenAI did not return a generated exercise.',
+                );
+            }
+
+            if (maxChars !== null && 'text' in exercise && exercise.text.length > maxChars) {
+                throw new Error(
+                    `Generated text exceeded ${maxChars} characters after retries.`,
                 );
             }
 

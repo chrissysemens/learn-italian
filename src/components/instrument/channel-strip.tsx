@@ -4,15 +4,15 @@ import type { ExerciseType } from '../../../types';
 import { colours } from '../../theme/colours';
 import { typography } from '../../theme/typography';
 
-/** Exercise types as instrument "channels", in curriculum order. */
-export const CHANNELS: { type: ExerciseType; label: string }[] = [
-    { type: 'translate_en_it', label: 'TRAD EN→IT' },
-    { type: 'translate_it_en', label: 'TRAD IT→EN' },
-    { type: 'respond', label: 'RISPONDI' },
-    { type: 'describe', label: 'DESCRIVI' },
-    { type: 'complete', label: 'COMPLETA' },
-    { type: 'conversation', label: 'DIALOGO' },
-    { type: 'review', label: 'RIPASSO' },
+/** Exercise types as instrument "channels": Italian name plus a plain-English gloss. */
+export const CHANNELS: { type: ExerciseType; label: string; gloss: string }[] = [
+    { type: 'translate_en_it', label: 'TRADUCI', gloss: 'translate · EN → IT' },
+    { type: 'translate_it_en', label: 'TRADUCI', gloss: 'translate · IT → EN' },
+    { type: 'respond', label: 'RISPONDI', gloss: 'answer the question' },
+    { type: 'describe', label: 'DESCRIVI', gloss: 'describe the picture' },
+    { type: 'complete', label: 'COMPLETA', gloss: 'fill the gaps' },
+    { type: 'conversation', label: 'DIALOGO', gloss: 'conversation' },
+    { type: 'review', label: 'RIPASSO', gloss: 'review' },
 ];
 
 interface Props {
@@ -20,30 +20,17 @@ interface Props {
 }
 
 /**
- * Shows the active channel with its neighbours either side, like a channel
- * selector on hardware. Purely informational; the curriculum picks the channel.
+ * Names the current exercise: the Italian instruction in signal orange, with
+ * an English gloss so it is never cryptic.
  */
 export const ChannelStrip = ({ active }: Props) => {
-    const index = Math.max(0, CHANNELS.findIndex(channel => channel.type === active));
-    const start = Math.min(Math.max(0, index - 1), CHANNELS.length - 3);
-    const visible = CHANNELS.slice(start, start + 3);
+    const channel = CHANNELS.find(item => item.type === active);
+    if (!channel) return null;
 
     return (
-        <View style={styles.container} accessibilityLabel={`Exercise: ${CHANNELS[index]?.label}`}>
-            {visible.map(channel => {
-                const on = channel.type === active;
-                const number = CHANNELS.indexOf(channel) + 1;
-
-                return (
-                    <Text
-                        key={channel.type}
-                        style={[styles.channel, on && styles.on]}
-                        numberOfLines={1}
-                    >
-                        CH{number} {channel.label}
-                    </Text>
-                );
-            })}
+        <View style={styles.container} accessible accessibilityLabel={`${channel.label}: ${channel.gloss}`}>
+            <Text style={styles.label}>{channel.label}</Text>
+            <Text style={styles.gloss} numberOfLines={1}>{channel.gloss}</Text>
         </View>
     );
 };
@@ -51,20 +38,23 @@ export const ChannelStrip = ({ active }: Props) => {
 const styles = StyleSheet.create({
     container: {
         flexDirection: 'row',
-        justifyContent: 'space-between',
-        gap: 8,
+        alignItems: 'baseline',
+        gap: 12,
         borderTopWidth: 1,
         borderTopColor: colours.line,
         paddingTop: 10,
     },
-    channel: {
+    label: {
+        color: colours.signal,
+        fontFamily: typography.monoMedium,
+        fontSize: 11,
+        letterSpacing: 1.4,
+    },
+    gloss: {
         flexShrink: 1,
         color: colours.muted,
-        fontFamily: typography.monoMedium,
-        fontSize: 10,
-        letterSpacing: 1,
-    },
-    on: {
-        color: colours.signal,
+        fontFamily: typography.mono,
+        fontSize: 11,
+        letterSpacing: 0.4,
     },
 });
