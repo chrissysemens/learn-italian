@@ -1,12 +1,13 @@
 import type { ExerciseType } from '../../types';
 import { completeExercise } from './complete';
 import type { AnyExerciseModule } from './exercise-module';
-import { translateEnItExercise } from './translate-en-it';
+import { translateEnItExercise, translateItEnExercise } from './translate';
 
 /** Exercise types the app can run end to end. Keep in step with functions/src/exercises/registry.ts. */
 const modules: AnyExerciseModule[] = [
     completeExercise,
     translateEnItExercise,
+    translateItEnExercise,
 ];
 
 const byType = new Map<ExerciseType, AnyExerciseModule>(
