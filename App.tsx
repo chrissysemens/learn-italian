@@ -54,6 +54,7 @@ function AppContent() {
                     await learnerRepo.get(env.learnerId),
                 );
             } catch (loadError) {
+                console.error('Unable to load learner:', loadError);
                 setError(
                     loadError instanceof Error
                         ? loadError
