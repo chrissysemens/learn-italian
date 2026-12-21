@@ -1,125 +1,79 @@
-import {
-  Animated,
-  StyleSheet,
-  View,
-} from 'react-native';
-import {
-  useEffect,
-  useRef,
-} from 'react';
+import { useEffect, useRef } from 'react';
+import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
 
 import { colours } from '../../theme/colours';
-import { Screen } from '../../components/screen';
-import Logo from '../../../assets/logo.svg';
+import { typography } from '../../theme/typography';
 
+/**
+ * In-app splash, shown while the learner loads. Continues the native splash
+ * (assets/splash-icon.png: an orange "power LED" in a faint ring on #151618)
+ * and adds a breathing glow plus the wordmark.
+ */
 export const SplashScreen = () => {
-    const dot1Opacity = useRef(
-    new Animated.Value(0.2),
-    ).current;
+    const glow = useRef(new Animated.Value(0.35)).current;
 
-    const dot2Opacity = useRef(
-    new Animated.Value(0.2),
-    ).current;
+    useEffect(() => {
+        const animation = Animated.loop(
+            Animated.sequence([
+                Animated.timing(glow, { toValue: 1, duration: 1100, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
+                Animated.timing(glow, { toValue: 0.35, duration: 1100, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
+            ]),
+        );
+        animation.start();
+        return () => animation.stop();
+    }, [glow]);
 
-    const dot3Opacity = useRef(
-    new Animated.Value(0.2),
-    ).current;
-
-    const dot4Opacity = useRef(
-    new Animated.Value(0.2),
-    ).current;
-
-    const dot5Opacity = useRef(
-    new Animated.Value(0.2),
-    ).current;
-
-    
-
-  useEffect(() => {
-    const animation = Animated.loop(
-      Animated.sequence(
-        [dot1Opacity, dot2Opacity, dot3Opacity, dot4Opacity, dot5Opacity].map(
-          opacity => Animated.sequence([
-            Animated.timing(opacity, {
-              toValue: 1,
-              duration: 800,
-              useNativeDriver: true,
-            }),
-            Animated.timing(opacity, {
-              toValue: 0.2,
-              duration: 800,
-              useNativeDriver: true,
-            }),
-          ]),
-        ),
-      ),
+    return (
+        <View style={styles.container} accessibilityLabel="Percoso is loading">
+            <View style={styles.ring}>
+                <Animated.View style={[styles.halo, { opacity: glow }]} />
+                <View style={styles.led} />
+            </View>
+            <Text style={styles.word}>PERCOSO</Text>
+        </View>
     );
-
-    animation.start();
-
-    return () => animation.stop();
-  }, [dot1Opacity, dot2Opacity, dot3Opacity, dot4Opacity, dot5Opacity]);
-
-  return (
-    <Screen centered>
-      <Logo width={180} height={90} />
-
-      <View style={styles.dots}>
-        <Animated.View
-          style={[
-            styles.dot,
-            {
-              opacity: dot1Opacity,
-            },
-          ]}
-        />
-        <Animated.View
-          style={[
-            styles.dot,
-            {
-              opacity: dot2Opacity, 
-            },
-          ]}
-        />
-        <Animated.View
-          style={[
-            styles.dot,
-            {
-              opacity: dot3Opacity,
-            },
-          ]}
-        />
-        <Animated.View
-          style={[
-            styles.dot,
-            {
-              opacity: dot4Opacity,
-            },
-          ]}
-        />
-        <Animated.View
-          style={[
-            styles.dot,
-            {
-              opacity: dot5Opacity,
-            },
-          ]}
-        />
-      </View>
-    </Screen>
-  );
 };
-const styles = StyleSheet.create({
-  dots: {
-    flexDirection: 'row',
-    gap: 9,
-    marginTop: 28,
-  },
 
-  dot: {
-    width: 5,
-    height: 5,
-    borderRadius: 2.5,
-    backgroundColor: colours.muted,
-  },
+const styles = StyleSheet.create({
+    container: {
+        flex: 1,
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: colours.background,
+    },
+    ring: {
+        width: 98,
+        height: 98,
+        borderRadius: 49,
+        borderWidth: 1,
+        borderColor: 'rgba(232, 230, 225, 0.22)',
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    halo: {
+        position: 'absolute',
+        width: 72,
+        height: 72,
+        borderRadius: 36,
+        backgroundColor: colours.signal,
+        opacity: 0.35,
+        transform: [{ scale: 1 }],
+        shadowColor: colours.signal,
+        shadowOpacity: 1,
+        shadowRadius: 24,
+        shadowOffset: { width: 0, height: 0 },
+    },
+    led: {
+        width: 30,
+        height: 30,
+        borderRadius: 15,
+        backgroundColor: colours.signal,
+    },
+    word: {
+        marginTop: 28,
+        color: colours.muted,
+        fontFamily: typography.monoMedium,
+        fontSize: 12,
+        letterSpacing: 3,
+    },
 });
