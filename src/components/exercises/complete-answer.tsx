@@ -201,11 +201,11 @@ const styles = StyleSheet.create({
         lineHeight: 38,
     },
     correct: {
-        color: '#287A55',
+        color: colours.correct,
         fontFamily: typography.medium,
     },
     incorrect: {
-        color: '#B34F4F',
+        color: colours.signal,
         fontFamily: typography.medium,
     },
     section: {
@@ -224,7 +224,7 @@ const styles = StyleSheet.create({
         fontSize: 17,
     },
     incorrectOriginal: {
-        color: '#B34F4F',
+        color: colours.signal,
         textDecorationLine: 'line-through',
     },
     arrow: {

@@ -1,0 +1,102 @@
+import { useEffect, useRef } from 'react';
+import type { ReactNode } from 'react';
+import { Animated, Easing, ScrollView, StyleSheet, View } from 'react-native';
+
+import type { ExerciseType } from '../../../types';
+import { colours } from '../../theme/colours';
+import { ChannelStrip } from './channel-strip';
+import { KeyRow } from './key';
+import type { KeyProps } from './key';
+import { Readout } from './readout';
+
+interface Props {
+    level?: string;
+    status?: string;
+    channel?: ExerciseType;
+    keys?: KeyProps[];
+    /**
+     * Answer focus mode: the readout and channel strip dim and the keys step
+     * away while the learner types (Return submits).
+     */
+    focused?: boolean;
+    onProgress?: () => void;
+    onMenu?: () => void;
+    children: ReactNode;
+}
+
+/** Shared frame for every exercise type: readout, channel strip, body, keys. */
+export const InstrumentShell = ({
+    level,
+    status,
+    channel,
+    keys,
+    focused = false,
+    onProgress,
+    onMenu,
+    children,
+}: Props) => {
+    const chrome = useRef(new Animated.Value(1)).current;
+
+    useEffect(() => {
+        const animation = Animated.timing(chrome, {
+            toValue: focused ? 0.18 : 1,
+            duration: 260,
+            easing: Easing.out(Easing.quad),
+            useNativeDriver: true,
+        });
+        animation.start();
+        return () => animation.stop();
+    }, [focused, chrome]);
+
+    return (
+        <View style={styles.container}>
+            <Animated.View style={{ opacity: chrome }} pointerEvents={focused ? 'none' : 'auto'}>
+                <Readout level={level} status={status} onProgress={onProgress} onMenu={onMenu} />
+                {channel && (
+                    <View style={styles.channel}>
+                        <ChannelStrip active={channel} />
+                    </View>
+                )}
+            </Animated.View>
+
+            <ScrollView
+                style={styles.body}
+                contentContainerStyle={styles.bodyContent}
+                keyboardShouldPersistTaps="handled"
+                keyboardDismissMode="interactive"
+            >
+                {children}
+            </ScrollView>
+
+            {keys && keys.length > 0 && !focused && (
+                <View style={styles.keys}>
+                    <KeyRow keys={keys} />
+                </View>
+            )}
+        </View>
+    );
+};
+
+const styles = StyleSheet.create({
+    container: {
+        flex: 1,
+        backgroundColor: colours.background,
+    },
+    channel: {
+        paddingHorizontal: 24,
+        marginTop: 16,
+    },
+    body: {
+        flex: 1,
+    },
+    bodyContent: {
+        paddingHorizontal: 24,
+        paddingTop: 28,
+        paddingBottom: 24,
+    },
+    keys: {
+        paddingHorizontal: 20,
+        paddingBottom: 20,
+        paddingTop: 8,
+    },
+});

@@ -1,7 +1,7 @@
 import { httpsCallable } from 'firebase/functions';
 
 import {
-  evaluationSchema,
+  completeEvaluationSchema,
   type CompleteAnswer,
 } from '@percoso/shared';
 
@@ -36,7 +36,7 @@ export class FirebaseExerciseEvaluator {
       answer,
     });
 
-    const evaluation = evaluationSchema.parse(
+    const evaluation = completeEvaluationSchema.parse(
       result.data,
     );
 

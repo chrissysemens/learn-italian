@@ -4,7 +4,6 @@ import {
     Keyboard,
     StyleSheet,
     Text,
-    View,
 } from 'react-native';
 
 import { Learner, Exercise } from '../../domain';
@@ -19,16 +18,18 @@ import { selectTopic } from '../../services/learning/select-topic';
 import { learningService } from '../../services/learning/learning-service-instance';
 import { colours } from '../../theme/colours';
 import { typography } from '../../theme/typography';
-import { Screen } from '../../components/screen';
 import { CompleteExercise } from '../../components/exercises/complete';
-import { Button } from '../../components/ui/button';
+import { InstrumentShell } from '../../components/instrument';
+import type { KeyProps } from '../../components/instrument';
 import { Loading } from '../../components/loading';
 import { FirebaseExerciseEvaluator } from '../../services/exercise/firebase-exercise-evaluator';
 import type {
     CompleteEvaluation,
 } from '@percoso/shared';
 import { CompleteAnswer } from '../../components/exercises/complete-answer';
-import { TranslateEnItExercise } from '../../components/exercises/translate-en-it';
+import { TranslateExercise } from '../../components/exercises/translate';
+import { MixerScreen } from '../mixer/mixer';
+import type { CompetencyProgress } from '../../domain';
 
 
 interface Props {
@@ -54,6 +55,10 @@ export const HomeScreen = ({ learner }: Props) => {
         useState<CompleteEvaluation | null>(null);
     const [translationAnswer, setTranslationAnswer] =
         useState<string>('');
+    const [focused, setFocused] = useState(false);
+    const [showMixer, setShowMixer] = useState(false);
+    const [mixerProgress, setMixerProgress] =
+        useState<CompetencyProgress[]>([]);
 
     useLayoutEffect(() => {
         exerciseOpacity.setValue(1);
@@ -200,103 +205,119 @@ export const HomeScreen = ({ learner }: Props) => {
         }
     };
 
+    const openMixer = async () => {
+        try {
+            setMixerProgress(await progressRepo.getByLearner(learner.id));
+        } catch (err) {
+            console.error('Loading progress failed', err);
+            setMixerProgress([]);
+        }
+        setShowMixer(true);
+    };
+
+    if (showMixer) {
+        return (
+            <MixerScreen
+                level={learner.currentLevel}
+                competencies={getCompetencies(learner.currentLevel)}
+                progress={mixerProgress}
+                onStart={() => setShowMixer(false)}
+                onClose={() => setShowMixer(false)}
+            />
+        );
+    }
+
     if (generating || (!exercise && !error)) {
         return <Loading text="Preparing your exercise..." />;
     }
 
-    return (
-        <Screen>
-            <View style={styles.content}>
-                {exercise?.type === 'complete' &&
-                    exercise.completeContent && (
-                        <Animated.View
-                            key={exerciseRevision}
-                            style={{ opacity: exerciseOpacity, flex: 1 }}
-                            pointerEvents={transitioning ? 'none' : 'auto'}
-                        >
-                            {evaluation ? (
-                                <CompleteAnswer
-                                    content={exercise.completeContent}
-                                    answers={answers}
-                                    evaluation={evaluation}
-                                />
-                            ) : (
-                                <CompleteExercise
-                                    key={`${exercise.id}-${exerciseRevision}`}
-                                    content={exercise.completeContent}
-                                    onChange={setAnswers}
-                                    onSubmit={submitAnswer}
-                                />
-                            )}
-                        </Animated.View>
-                    )}
-                {exercise?.type === 'translate_en_it' &&
-                    exercise.translateEnItContent && (
-                        <TranslateEnItExercise
-                            content={exercise.translateEnItContent}
-                            answer={translationAnswer}
-                            onAnswerChange={setTranslationAnswer}
-                        />
-                    )}
-                {error && (
-                    <Text style={styles.error}>{error}</Text>
-                )}
+    const blanksFilled = !!exercise?.completeContent?.segments
+        .filter(segment => segment.type !== 'text')
+        .every(blank => answers[blank.id]?.trim());
 
-            </View>
-            <View style={styles.actions}>
-                {exercise?.completeContent && !evaluation && (
-                    <Button
-                        title={submitting ? 'Evaluating...' : 'Submit'}
-                        onPress={() => submitAnswer(answers)}
-                        disabled={submitting || transitioning || !exercise.completeContent.segments
-                            .filter(segment => segment.type !== 'text')
-                            .every(blank => answers[blank.id]?.trim())}
-                        style={styles.submit}
+    const skip = async () => {
+        if (generationInProgress.current || transitioning) return;
+        Keyboard.dismiss();
+        await generateExercise();
+    };
+
+    const keys: KeyProps[] = [];
+    if (error && !exercise) {
+        keys.push({ label: 'RETRY', glyph: '↺', hint: 'Try generating again', onPress: () => void generateExercise(), hot: true, disabled: generating });
+    } else if (evaluation) {
+        keys.push({ label: 'NEXT', glyph: '→', hint: 'Next exercise', onPress: () => void nextExercise(), hot: true, disabled: generating || transitioning });
+    } else if (exercise) {
+        keys.push({ label: 'SKIP', glyph: '↷', hint: 'Skip this exercise', onPress: () => void skip(), disabled: generating || transitioning });
+        if (exercise.completeContent) {
+            keys.push({
+                label: submitting ? 'EVALUATING' : 'ENTER',
+                glyph: '⏎',
+                hint: 'Submit your answer',
+                onPress: () => void submitAnswer(answers),
+                hot: true,
+                disabled: submitting || transitioning || !blanksFilled,
+                span: 2,
+            });
+        }
+    }
+
+    return (
+        <InstrumentShell
+            level={learner.currentLevel}
+            status={evaluation ? 'REVIEW' : undefined}
+            channel={exercise?.type}
+            keys={keys}
+            focused={focused}
+            onProgress={() => void openMixer()}
+        >
+            {exercise?.type === 'complete' &&
+                exercise.completeContent && (
+                    <Animated.View
+                        key={exerciseRevision}
+                        style={{ opacity: exerciseOpacity, flex: 1 }}
+                        pointerEvents={transitioning ? 'none' : 'auto'}
+                    >
+                        {evaluation ? (
+                            <CompleteAnswer
+                                content={exercise.completeContent}
+                                answers={answers}
+                                evaluation={evaluation}
+                            />
+                        ) : (
+                            <CompleteExercise
+                                key={`${exercise.id}-${exerciseRevision}`}
+                                content={exercise.completeContent}
+                                onChange={setAnswers}
+                                onSubmit={submitAnswer}
+                            />
+                        )}
+                    </Animated.View>
+                )}
+            {exercise?.type === 'translate_en_it' &&
+                exercise.translateEnItContent && (
+                    // Translation evaluation is not wired to the backend yet, so Return only dismisses the keyboard.
+                    <TranslateExercise
+                        direction="en_it"
+                        text={exercise.translateEnItContent.text}
+                        value={translationAnswer}
+                        onChange={setTranslationAnswer}
+                        onSubmit={() => Keyboard.dismiss()}
+                        onFocusChange={setFocused}
                     />
                 )}
-                {exercise?.completeContent && evaluation && (
-                    <Button
-                        title="Next"
-                        onPress={nextExercise}
-                        disabled={generating || transitioning}
-                        style={styles.submit}
-                    />
-                )}
-                {error && !exercise && (
-                    <Button title="Retry" onPress={generateExercise} disabled={generating} />
-                )}
-            </View>
-        </Screen>
+            {error && (
+                <Text style={styles.error}>{error}</Text>
+            )}
+        </InstrumentShell>
     );
 };
 
 const styles = StyleSheet.create({
-    content: {
-        flex: 1,
-        justifyContent: 'flex-start',
-    },
-    submit: {
-        minWidth: 160,
-    },
-    actions: {
-        flexShrink: 0,
-        flexDirection: 'row',
-        justifyContent: 'flex-end',
-        gap: 12,
-        marginTop: 24,
-    },
-
-    prompt: {
-        color: colours.text,
-        fontFamily: typography.regular,
-        fontSize: 20,
-        lineHeight: 32,
-        marginBottom: 32,
-    },
-
     error: {
-        color: colours.text,
-        fontFamily: typography.regular,
-        marginBottom: 16,
+        color: colours.signal,
+        fontFamily: typography.mono,
+        fontSize: 13,
+        lineHeight: 20,
+        marginTop: 16,
     },
 });
