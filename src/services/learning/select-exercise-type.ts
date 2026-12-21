@@ -1,19 +1,16 @@
 import { ExerciseType } from "../../../types";
 
-const exerciseTypes: ExerciseType[] = [
-  'translate_en_it',
-  'translate_it_en',
-  'complete',
-  'respond',
-  'describe',
-  'conversation',
-  'review',
-];
+/** Picks uniformly among the exercise types the app can currently run. */
+export const selectExerciseType = (
+  available: readonly ExerciseType[],
+): ExerciseType => {
+  if (available.length === 0) {
+    throw new Error('No exercise types available.');
+  }
 
-export const selectExerciseType = (): ExerciseType => {
   const index = Math.floor(
-    Math.random() * exerciseTypes.length,
+    Math.random() * available.length,
   );
 
-  return exerciseTypes[index];
+  return available[index];
 };

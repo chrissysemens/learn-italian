@@ -5,10 +5,6 @@ import {
     ExerciseType,
 } from '../../types';
 
-import type {
-    CompleteExerciseContent,
-    TranslateEnItExerciseContent,
-} from '@percoso/shared';
 
 export interface Exercise {
     id: string;
@@ -20,6 +16,9 @@ export interface Exercise {
     competencyIds: string[];
     vocabularyIds: string[];
     topicId?: string;
-    completeContent?: CompleteExerciseContent;
-    translateEnItContent?: TranslateEnItExerciseContent;
+    /**
+     * Type-specific generated content, validated by the exercise module's
+     * contentSchema (see src/exercises/registry.ts).
+     */
+    content?: unknown;
 }

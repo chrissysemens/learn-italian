@@ -10,18 +10,7 @@ import {
 import OpenAI from 'openai';
 import { zodTextFormat } from 'openai/helpers/zod';
 
-import {
-  completeEvaluationSchema,
-  translateEnItEvaluationSchema,
-} from '@percoso/shared';
-
-import {
-  completeEvaluationPrompt,
-} from './prompts/complete-evaluation';
-import {
-  translateEnItEvaluationPrompt,
-} from './prompts/translate-en-it-evaluation';
-
+import { getExerciseDefinition } from './exercises/registry';
 
 const openAiApiKey =
   defineSecret('OPENAI_API_KEY');
@@ -42,43 +31,28 @@ export const evaluateExercise = onCall(
       });
 
       // Each exercise type has its own evaluation prompt and response schema.
-      const type: unknown = request.data?.exercise?.type;
-      const input = JSON.stringify(request.data);
+      const definition = getExerciseDefinition(request.data?.exercise?.type);
 
-      let evaluation: unknown;
-
-      if (type === 'complete') {
-        const response = await openai.responses.parse({
-          model: 'gpt-6-luna',
-          instructions: completeEvaluationPrompt,
-          input,
-          text: {
-            format: zodTextFormat(
-              completeEvaluationSchema,
-              'complete_evaluation',
-            ),
-          },
-        });
-        evaluation = response.output_parsed;
-      } else if (type === 'translate_en_it') {
-        const response = await openai.responses.parse({
-          model: 'gpt-6-luna',
-          instructions: translateEnItEvaluationPrompt,
-          input,
-          text: {
-            format: zodTextFormat(
-              translateEnItEvaluationSchema,
-              'translate_en_it_evaluation',
-            ),
-          },
-        });
-        evaluation = response.output_parsed;
-      } else {
+      if (!definition) {
         throw new HttpsError(
           'invalid-argument',
           'Unsupported exercise type.',
         );
       }
+
+      const response = await openai.responses.parse({
+        model: 'gpt-6-luna',
+        instructions: definition.evaluation.prompt,
+        input: JSON.stringify(request.data),
+        text: {
+          format: zodTextFormat(
+            definition.evaluation.schema,
+            definition.evaluation.schemaName,
+          ),
+        },
+      });
+
+      const evaluation: unknown = response.output_parsed;
 
       if (!evaluation) {
         throw new Error(
