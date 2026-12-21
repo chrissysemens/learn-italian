@@ -152,6 +152,18 @@ For a development-client build, use:
 npx expo start --dev-client
 ```
 
+### UI gallery
+
+To browse every exercise component with sample content, without Firebase,
+the emulator or an OpenAI key:
+
+```sh
+EXPO_PUBLIC_UI_GALLERY=true npm start
+```
+
+SKIP and ENTER step through the pages, and the meter icon opens the progress
+mixer. Sample content lives in `src/data/mock/ui-samples.ts`.
+
 ## Validation
 
 Run the TypeScript check:

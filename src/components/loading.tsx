@@ -68,6 +68,6 @@ const styles = StyleSheet.create({
         width: 5,
         height: 5,
         borderRadius: 2.5,
-        backgroundColor: '#B8B8B4',
+        backgroundColor: colours.signal,
     },
 });

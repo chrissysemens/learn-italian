@@ -1,0 +1,125 @@
+import { useState } from 'react';
+import { StyleSheet } from 'react-native';
+import { SafeAreaProvider, SafeAreaView, initialWindowMetrics } from 'react-native-safe-area-context';
+import { StatusBar } from 'expo-status-bar';
+
+import type { ExerciseType } from '../../../types';
+import { getCompetencies } from '../../curriculum/curriculum';
+import {
+    sampleDescribe,
+    sampleProgress,
+    sampleRespond,
+    sampleReview,
+    sampleTranslateEnIt,
+    sampleTranslateItEn,
+} from '../../data/mock/ui-samples';
+import { DescribeExercise } from '../../components/exercises/describe';
+import { RespondExercise } from '../../components/exercises/respond';
+import { ReviewExercise } from '../../components/exercises/review';
+import { TranslateExercise } from '../../components/exercises/translate';
+import { InstrumentShell } from '../../components/instrument';
+import type { KeyProps } from '../../components/instrument';
+import { colours } from '../../theme/colours';
+import { useAppFonts } from '../../theme/fonts';
+import { MixerScreen } from '../mixer/mixer';
+
+const PAGES: { channel: ExerciseType | 'mixer' }[] = [
+    { channel: 'translate_en_it' },
+    { channel: 'translate_it_en' },
+    { channel: 'respond' },
+    { channel: 'describe' },
+    { channel: 'review' },
+    { channel: 'mixer' },
+];
+
+/**
+ * UI gallery: every exercise component with sample content, no Firebase needed.
+ * Enable with EXPO_PUBLIC_UI_GALLERY=true (see index.ts).
+ * SKIP / ENTER step through the pages; the meter icon opens the mixer.
+ */
+export const GalleryApp = () => {
+    const [fontsLoaded] = useAppFonts();
+
+    return (
+        <SafeAreaProvider initialMetrics={initialWindowMetrics}>
+            <StatusBar style="light" />
+            <SafeAreaView style={styles.container}>
+                {fontsLoaded && <Gallery />}
+            </SafeAreaView>
+        </SafeAreaProvider>
+    );
+};
+
+const Gallery = () => {
+    const [page, setPage] = useState(0);
+    const [value, setValue] = useState('');
+    const [focused, setFocused] = useState(false);
+
+    const go = (next: number) => {
+        setValue('');
+        setFocused(false);
+        setPage((next + PAGES.length) % PAGES.length);
+    };
+
+    const { channel } = PAGES[page];
+    const status = `${String(page + 1).padStart(2, '0')} / ${String(PAGES.length).padStart(2, '0')}`;
+
+    if (channel === 'mixer') {
+        return (
+            <MixerScreen
+                level="A1"
+                competencies={getCompetencies('A1')}
+                progress={sampleProgress}
+                onStart={() => go(0)}
+                onClose={() => go(page - 1)}
+            />
+        );
+    }
+
+    const keys: KeyProps[] = channel === 'review'
+        ? [
+            { label: 'AGAIN', glyph: '↺', hint: 'Try this one again', onPress: () => go(page - 1) },
+            { label: 'NEXT', glyph: '→', hint: 'Next exercise', onPress: () => go(page + 1), hot: true, span: 2 },
+        ]
+        : [
+            { label: 'LEARN', glyph: '?', hint: 'Explain the grammar', onPress: () => {} },
+            { label: 'SKIP', glyph: '↷', hint: 'Skip this exercise', onPress: () => go(page + 1) },
+            { label: 'ENTER', glyph: '⏎', hint: 'Submit your answer', onPress: () => go(4), hot: true },
+        ];
+
+    const field = {
+        value,
+        onChange: setValue,
+        onSubmit: () => go(4),
+        onFocusChange: setFocused,
+    };
+
+    return (
+        <InstrumentShell
+            level="A1"
+            status={channel === 'review' ? 'REVIEW' : status}
+            channel={channel}
+            keys={keys}
+            focused={focused}
+            onProgress={() => go(PAGES.length - 1)}
+            onMenu={() => go(0)}
+        >
+            {channel === 'translate_en_it' && (
+                <TranslateExercise direction="en_it" text={sampleTranslateEnIt.text} {...field} />
+            )}
+            {channel === 'translate_it_en' && (
+                <TranslateExercise direction="it_en" text={sampleTranslateItEn.text} {...field} />
+            )}
+            {channel === 'respond' && <RespondExercise content={sampleRespond} {...field} />}
+            {channel === 'describe' && <DescribeExercise content={sampleDescribe} {...field} />}
+            {channel === 'review' && <ReviewExercise {...sampleReview} />}
+        </InstrumentShell>
+    );
+};
+
+const styles = StyleSheet.create({
+    container: {
+        flex: 1,
+        backgroundColor: colours.background,
+    },
+});
