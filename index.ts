@@ -1,5 +1,9 @@
 import { registerRootComponent } from 'expo';
+import * as SplashScreen from 'expo-splash-screen';
 import type { ComponentType } from 'react';
+
+// Keep the native splash up until fonts load (hidden in theme/fonts.ts).
+void SplashScreen.preventAutoHideAsync();
 
 // EXPO_PUBLIC_UI_GALLERY=true boots a Firebase-free gallery of every exercise
 // component with sample content. `require` keeps Firebase (which needs its env
