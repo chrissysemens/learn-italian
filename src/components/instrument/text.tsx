@@ -10,9 +10,15 @@ interface Props {
     style?: StyleProp<TextStyle>;
 }
 
+export type PromptSize = 'large' | 'medium' | 'small';
+
+/** Picks a prompt size from its length, so long passages don't crowd out the answer. */
+export const promptSizeFor = (text: string): PromptSize =>
+    text.length <= 60 ? 'large' : text.length <= 120 ? 'medium' : 'small';
+
 /** Large prompt text (usually Italian). */
-export const Prompt = ({ children, size = 'large', style }: Props & { size?: 'large' | 'medium' }) => (
-    <Text style={[styles.prompt, size === 'medium' && styles.medium, style]}>{children}</Text>
+export const Prompt = ({ children, size = 'large', style }: Props & { size?: PromptSize }) => (
+    <Text style={[styles.prompt, size === 'medium' && styles.medium, size === 'small' && styles.small, style]}>{children}</Text>
 );
 
 /** Small mono cue under a prompt, e.g. "→ translate to english". */
@@ -41,6 +47,11 @@ const styles = StyleSheet.create({
         fontSize: 25,
         lineHeight: 30,
         letterSpacing: -0.4,
+    },
+    small: {
+        fontSize: 20,
+        lineHeight: 26,
+        letterSpacing: -0.2,
     },
     cue: {
         marginTop: 12,

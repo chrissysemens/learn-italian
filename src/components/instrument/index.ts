@@ -6,4 +6,5 @@ export type { KeyProps } from './key';
 export { Meter } from './meter';
 export { Readout } from './readout';
 export { Scope } from './scope';
-export { Cue, Note, Prompt, Strong } from './text';
+export { Cue, Note, Prompt, promptSizeFor, Strong } from './text';
+export type { PromptSize } from './text';

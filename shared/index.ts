@@ -40,3 +40,12 @@ export type {
     TranslateEnItEvaluation,
     LearnerErrorCategory,
 } from './schemas/evaluation-schema';
+// Generation limits
+export {
+    translationMaxChars,
+    maxTranslationChars,
+} from './limits';
+
+export type {
+    TranslationLevel,
+} from './limits';
