@@ -3,6 +3,8 @@
   "version": "1.0.0",
   "main": "index.ts",
   "dependencies": {
+    "@expo-google-fonts/inter-tight": "0.4.2",
+    "@expo-google-fonts/jetbrains-mono": "0.4.1",
     "@expo-google-fonts/manrope": "^0.4.2",
     "@percoso/shared": "file:shared",
     "env": "^0.0.2",

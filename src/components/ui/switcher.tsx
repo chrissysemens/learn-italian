@@ -30,7 +30,7 @@ const styles = StyleSheet.create({
     container: {
         flexDirection: 'row',
         alignSelf: 'flex-start',
-        backgroundColor: '#F0F0ED',
+        backgroundColor: colours.panel,
         borderRadius: 12,
         padding: 4,
     },
@@ -45,7 +45,7 @@ const styles = StyleSheet.create({
     },
 
     optionActive: {
-        backgroundColor: '#FFFFFF',
+        backgroundColor: colours.buttonPressed,
     },
 
     label: {

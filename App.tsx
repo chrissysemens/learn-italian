@@ -6,8 +6,8 @@ import { Learner } from './src/domain';
 import { HomeScreen } from './src/screens/home/home';
 import { FSLearnerRepo } from './src/data/firestore/fs-learner-repo';
 import { env } from './src/config/env';
-import { useFonts } from 'expo-font';
-import { Manrope_400Regular, Manrope_500Medium } from '@expo-google-fonts/manrope';
+import { StatusBar } from 'expo-status-bar';
+import { useAppFonts } from './src/theme/fonts';
 import { ErrorScreen } from './src/screens/error/error';
 import { StyleSheet } from 'react-native';
 import { SafeAreaProvider, SafeAreaView, initialWindowMetrics } from 'react-native-safe-area-context';
@@ -16,6 +16,7 @@ import { colours } from './src/theme/colours';
 export default function App() {
     return (
         <SafeAreaProvider initialMetrics={initialWindowMetrics}>
+            <StatusBar style="light" />
             <SafeAreaView style={appStyles.container}>
                 <AppContent />
             </SafeAreaView>
@@ -36,11 +37,7 @@ function AppContent() {
     const [loading, setLoading] = useState(true);
     
 
-    const [fontsLoaded] = useFonts({
-        Manrope_400Regular,
-        Manrope_500Medium,
-    });
-    
+    const [fontsLoaded] = useAppFonts();
 
     const learnerRepo = new FSLearnerRepo();
 

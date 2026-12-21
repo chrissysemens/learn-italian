@@ -24,18 +24,25 @@ Current testing limitation:
 
 ### Main learning surface
 
-- Keep the primary exercise screen minimal and paper-like: white, greys, restrained typography, and soft transitions.
+- Keep the primary exercise screen minimal and instrument-like ("Strumento"): dark matte surface, one signal colour, restrained typography, and soft transitions.
 - Avoid gamified visual noise, cartoon characters, bright colours, and large action buttons.
 - Give each exercise type its own presentation component while sharing the same minimal shell.
 - Keep header navigation minimal: menu, journal, and progress.
 
 ### Visual direction
 
-- Draw inspiration from restrained instrument interfaces: generous negative space, thin line-work, simple geometry, and tactile matte surfaces.
-- Use a warm, paper-like reading surface rather than a conventional app/dashboard aesthetic.
-- Integrate controls into the surface so they do not feel like conventional buttons.
-- Use texture extremely subtly; readability and calm take priority over decorative effects.
-- Allow exercise types to have distinct compositions while sharing the same visual language.
+- Direction chosen: "Strumento", a small piece of hardware for Italian. Restrained instrument interfaces: generous negative space, thin line-work, simple geometry, and tactile matte surfaces.
+- Dark matte surface (`#151618`) with a single signal orange (`#FF6A2B`) reserved for focus, the primary key, corrections and the weakest competencies.
+- Inter Tight for Italian prompts and prose; JetBrains Mono for labels, readouts and the answer display. Keep mono away from long reading.
+- Exercise types are "channels" (channel strip under the readout); mastery is shown as segmented level meters (the progress "mixer").
+- Controls are hardware-style keys integrated into the surface (LEARN / SKIP / ENTER); Return still submits.
+- Allow exercise types to have distinct compositions while sharing the same visual language (`InstrumentShell`).
+- Later: an optional light "paper" variant using the same layout and tokens.
+
+### Describe images
+
+- Generate an accompanying image per Describe exercise in the house style: thin off-white line-art on the dark surface, one signal-orange accent on the subject, no fills, text or shading.
+- Until then, `Scope` draws a placeholder; pass `imageUri` when images exist.
 
 ### Answer focus mode
 
