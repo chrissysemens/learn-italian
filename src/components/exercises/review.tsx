@@ -32,6 +32,8 @@ interface Props {
     marks: ReviewMark[];
     meters?: ReviewMeter[];
     feedback?: string;
+    /** The learner's text with the corrections applied. */
+    corrected?: string;
 }
 
 type Piece =
@@ -124,7 +126,7 @@ const formatDelta =(delta: number) => {
     return points > 0 ? `+${points}` : `${points}`;
 };
 
-export const ReviewExercise = ({ learnerText, source, score, marks, meters = [], feedback }: Props) => {
+export const ReviewExercise = ({ learnerText, source, score, marks, meters = [], feedback, corrected }: Props) => {
     const outOfTen = Math.round(((Math.max(-1, Math.min(1, score)) + 1) / 2) * 10);
     const pieces = placeMarks(learnerText, marks);
 
@@ -146,6 +148,12 @@ export const ReviewExercise = ({ learnerText, source, score, marks, meters = [],
                     <MarkText key={index} mark={piece.mark} />
                 ))}
             </Text>
+
+            {corrected && marks.length > 0 && (
+                <Text style={styles.corrected} accessibilityLabel={`Corrected: ${corrected}`}>
+                    → {corrected}
+                </Text>
+            )}
 
             {marks.length === 0 && (
                 <Note style={styles.gap}><Strong>Perfetto.</Strong> Nothing to correct.</Note>
@@ -210,6 +218,13 @@ const styles = StyleSheet.create({
         fontFamily: typography.mono,
         fontSize: 17,
         lineHeight: 29,
+    },
+    corrected: {
+        marginTop: 12,
+        color: colours.correct,
+        fontFamily: typography.mono,
+        fontSize: 15,
+        lineHeight: 23,
     },
     removed: {
         color: colours.muted,
