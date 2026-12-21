@@ -23,7 +23,7 @@ Open the local address printed by Vite (typically http://127.0.0.1:5173).
 
 ## Workflow
 
-1. Start with the included Challenge #001.
+1. Start with Challenge #002 (English-to-Italian translation), or use **Load an example** to select Challenge #001 (fill in the blanks). Switching examples replaces the editor content; save any edits first.
 2. Replace the JSON in the left editor with your reviewed exercise content.
 3. Click **Update preview**. The editor validates the JSON and reports errors.
 4. Review the Challenge, Answers, and Grammar Tip tabs.
@@ -36,12 +36,13 @@ Open the local address printed by Vite (typically http://127.0.0.1:5173).
 ## Content format
 
 See `src/sample.json`. Each exercise includes:
+- `template`: `translation` or `fill-in-the-blanks` (defaults to fill in the blanks for existing JSON)
 - `challengeNumber`, `level`, `activity`, `headline`, `instruction`
 - `questions`: 1–5 objects with `prompt`, `answer`, and `note`
 - `tipTitle`, `tipIntro`, `tipRows`: 1–5 objects with `form`, `meaning`, and `example`
 - `caption`
 
-The sample JSON is illustrative, not the native Percoso exercise schema. The v1 template is designed for **short fill-in-the-blank challenges**. Keep sentences short enough to fit. For long dialogues or other activity types, add dedicated templates rather than overloading this layout.
+The sample JSON is illustrative, not the native Percoso exercise schema. The studio supports **short fill-in-the-blank challenges** and **English-to-Italian translations**. For translations, each question contains the English `prompt`, a suggested Italian `answer`, and a `note` explaining grammar or alternative answers. See `src/translation-sample.json` for Challenge #002. Keep sentences short enough to fit; review all three slides before exporting.
 
 ## Brand consistency
 

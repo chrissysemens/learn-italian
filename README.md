@@ -35,7 +35,7 @@ Install and build the shared package, then install the app and backend dependenc
 
 ```sh
 npm install --prefix shared
-npm run build --prefix shared
+npm run prepare:shared --prefix functions
 npm install
 npm install --prefix functions
 ```
@@ -90,10 +90,10 @@ Prompts live in `functions/src/prompts`; shared types and response schemas live 
 Build the backend from the repository root:
 
 ```sh
-npm run build --prefix shared
-npm install ./shared --prefix functions
 npm run build --prefix functions
 ```
+
+The backend build copies the built shared package into `functions/shared` so Firebase includes it in the deployment. The Firebase predeploy hook runs the build automatically.
 
 To deploy, select your Firebase project, configure the production secret, and deploy the Functions:
 

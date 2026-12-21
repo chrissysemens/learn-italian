@@ -1,0 +1,23 @@
+{
+  "template": "translation",
+  "challengeNumber": 2,
+  "level": "A2",
+  "activity": "Translation",
+  "headline": "Can you translate this?",
+  "instruction": "Translate this sentence into Italian:",
+  "questions": [
+    {
+      "prompt": "Yesterday it rained, and then the sun came out.",
+      "answer": "Ieri ha piovuto e poi è uscito il sole.",
+      "note": "Other natural translations are possible, including “Ieri è piovuto e poi è uscito il sole.”"
+    }
+  ],
+  "tipTitle": "Rain, then sunshine.",
+  "tipIntro": "Use the passato prossimo to describe these completed events yesterday.",
+  "tipRows": [
+    {"form": "HA PIOVUTO", "meaning": "It rained", "example": "With piovere, both ha piovuto and è piovuto are correct."},
+    {"form": "È USCITO", "meaning": "Came out", "example": "Uscire uses essere: il sole è uscito."},
+    {"form": "E POI", "meaning": "And then", "example": "Connect the events: ha piovuto e poi è uscito il sole."}
+  ],
+  "caption": "🇮🇹 Percoso Daily Challenge #002\n🟢 Level A2 | Translation\n\nTranslate this sentence into Italian:\n🌧️ “Yesterday it rained, and then the sun came out.” ☀️\n\n💬 Reply with your translation!\nCan you get it right? 👀\n\nSwipe for one possible answer and a quick grammar tip.\n\n#LearnItalian #PercosoAnswer"
+}

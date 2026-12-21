@@ -35,5 +35,5 @@ const app = getApp();
 export const functions = getFunctions(app);
 
 if (process.env.NODE_ENV === 'development') {
-  connectFunctionsEmulator(functions, '192.168.0.103', 5001);
+  connectFunctionsEmulator(functions, '192.168.0.107', 5001);
 }

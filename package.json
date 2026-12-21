@@ -30,7 +30,7 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "emulator": "npm run build --prefix shared && npm install ./shared --prefix functions && npm run build --prefix functions && firebase emulators:start --only functions"
+    "emulator": "npm run build --prefix functions && firebase emulators:start --only functions"
   },
   "private": true
 }
