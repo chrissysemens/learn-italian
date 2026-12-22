@@ -11,6 +11,12 @@ import OpenAI from 'openai';
 
 import { zodTextFormat } from 'openai/helpers/zod';
 //import { generatedExerciseSchema } from '@percoso/shared';
+import {
+    EmptyModelOutputError,
+    FUNCTION_TIMEOUT_SECONDS,
+    openAiClientOptions,
+    toHttpsError,
+} from './errors';
 import { getExerciseDefinition } from './exercises/registry';
 import { exerciseGenerationPrompt } from './prompts/exercise-generation';
 
@@ -20,6 +26,7 @@ const openAiApiKey =
 export const generateExercise = onCall(
     {
         secrets: [openAiApiKey],
+        timeoutSeconds: FUNCTION_TIMEOUT_SECONDS,
     },
     async request => {
         try {
@@ -30,6 +37,7 @@ export const generateExercise = onCall(
 
             const openai = new OpenAI({
                 apiKey: openAiApiKey.value(),
+                ...openAiClientOptions,
             });
 
             const definition = getExerciseDefinition(request.data?.type);
@@ -37,7 +45,7 @@ export const generateExercise = onCall(
             if (!definition) {
                 throw new HttpsError(
                     'invalid-argument',
-                    'Unsupported exercise type.',
+                    `Unsupported exercise type: ${String(request.data?.type)}. Redeploy (or rebuild) the functions.`,
                 );
             }
 
@@ -78,30 +86,41 @@ export const generateExercise = onCall(
                 return response.output_parsed as unknown;
             };
 
+            const startedAt = Date.now();
             let exercise = await generate();
 
-            // Models sometimes overshoot a length limit; retry with the overshoot spelled out.
-            for (let attempt = 1; limit && maxChars !== null && exercise && attempt <= 2; attempt += 1) {
-                const length = limit.textOf(exercise).length;
-                if (length <= maxChars) break;
-
-                console.warn('GENERATED TEXT TOO LONG', { length, maxChars, attempt });
-
-                exercise = await generate([
-                    `Your previous text was ${length} characters; the limit is ${maxChars}. Write a shorter text.`,
-                ]);
-            }
-
             if (!exercise) {
-                throw new Error(
-                    'OpenAI did not return a generated exercise.',
-                );
+                throw new EmptyModelOutputError('The AI did not return an exercise.');
             }
 
-            if (limit && maxChars !== null && limit.textOf(exercise).length > maxChars) {
-                throw new Error(
-                    `Generated text exceeded ${maxChars} characters after retries.`,
-                );
+            // Models sometimes overshoot a length limit: retry with the overshoot spelled
+            // out, keep the shortest attempt, and never fail just for being long.
+            if (limit && maxChars !== null) {
+                let best = exercise;
+                let bestLength = limit.textOf(best).length;
+
+                for (let attempt = 1; bestLength > maxChars && attempt <= 2; attempt += 1) {
+                    // Leave room for one more model call inside the function timeout.
+                    if (Date.now() - startedAt > 45_000) break;
+
+                    console.warn('GENERATED TEXT TOO LONG', { length: bestLength, maxChars, attempt });
+
+                    const retry = await generate([
+                        `Your previous text was ${bestLength} characters; the limit is ${maxChars}. Write a shorter text.`,
+                    ]);
+                    if (!retry) continue;
+
+                    const length = limit.textOf(retry).length;
+                    if (length < bestLength) {
+                        best = retry;
+                        bestLength = length;
+                    }
+                }
+
+                if (bestLength > maxChars) {
+                    console.warn('USING OVER-LIMIT TEXT', { length: bestLength, maxChars });
+                }
+                exercise = best;
             }
 
             console.log(
@@ -111,32 +130,10 @@ export const generateExercise = onCall(
 
             return exercise;
         } catch (error) {
-            console.error(
-                'OPENAI ERROR',
-                error,
-            );
-
-            if (error instanceof OpenAI.APIError) {
-                console.error(
-                    'OPENAI STATUS',
-                    error.status,
-                );
-
-                console.error(
-                    'OPENAI CODE',
-                    error.code,
-                );
-
-                console.error(
-                    'OPENAI MESSAGE',
-                    error.message,
-                );
-            }
-
-            throw new HttpsError(
-                'internal',
-                'Exercise generation failed.',
-            );
+            throw toHttpsError('generate', error, {
+                type: request.data?.type,
+                level: request.data?.level,
+            });
         }
     },
 );

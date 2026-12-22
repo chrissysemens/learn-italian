@@ -10,6 +10,12 @@ import {
 import OpenAI from 'openai';
 import { zodTextFormat } from 'openai/helpers/zod';
 
+import {
+  EmptyModelOutputError,
+  FUNCTION_TIMEOUT_SECONDS,
+  openAiClientOptions,
+  toHttpsError,
+} from './errors';
 import { getExerciseDefinition } from './exercises/registry';
 
 const openAiApiKey =
@@ -18,6 +24,7 @@ const openAiApiKey =
 export const evaluateExercise = onCall(
   {
     secrets: [openAiApiKey],
+    timeoutSeconds: FUNCTION_TIMEOUT_SECONDS,
   },
   async request => {
     try {
@@ -28,6 +35,7 @@ export const evaluateExercise = onCall(
 
       const openai = new OpenAI({
         apiKey: openAiApiKey.value(),
+        ...openAiClientOptions,
       });
 
       // Each exercise type has its own evaluation prompt and response schema.
@@ -36,7 +44,7 @@ export const evaluateExercise = onCall(
       if (!definition) {
         throw new HttpsError(
           'invalid-argument',
-          'Unsupported exercise type.',
+          `Unsupported exercise type: ${String(request.data?.exercise?.type)}. Redeploy (or rebuild) the functions.`,
         );
       }
 
@@ -55,9 +63,7 @@ export const evaluateExercise = onCall(
       const evaluation: unknown = response.output_parsed;
 
       if (!evaluation) {
-        throw new Error(
-          'OpenAI did not return an evaluation.',
-        );
+        throw new EmptyModelOutputError('The AI did not return an evaluation.');
       }
 
       console.log(
@@ -67,32 +73,10 @@ export const evaluateExercise = onCall(
 
       return evaluation;
     } catch (error) {
-      console.error(
-        'OPENAI EVALUATION ERROR',
-        error,
-      );
-
-      if (error instanceof OpenAI.APIError) {
-        console.error(
-          'OPENAI STATUS',
-          error.status,
-        );
-
-        console.error(
-          'OPENAI CODE',
-          error.code,
-        );
-
-        console.error(
-          'OPENAI MESSAGE',
-          error.message,
-        );
-      }
-
-      throw new HttpsError(
-        'internal',
-        'Exercise evaluation failed.',
-      );
+      throw toHttpsError('evaluate', error, {
+        type: request.data?.exercise?.type,
+        exerciseId: request.data?.exercise?.id,
+      });
     }
   },
 );
