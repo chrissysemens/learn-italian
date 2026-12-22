@@ -68,7 +68,7 @@ For local AI exercises, create `functions/.secret.local` with your OpenAI API ke
 OPENAI_API_KEY=your_openai_api_key
 ```
 
-Update the Functions emulator host in `src/config/firebase.ts` to your development machine's LAN IP address when testing on a physical device, or a host reachable from your simulator or browser. It currently uses `192.168.0.103:5001`.
+Update the Functions emulator host in `src/config/firebase.ts` to your development machine's LAN IP address when testing on a physical device, or a host reachable from your simulator or browser.
 
 Start the Functions emulator in a separate terminal:
 
