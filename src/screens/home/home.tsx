@@ -18,6 +18,7 @@ import { selectExerciseType } from '../../services/learning/select-exercise-type
 import { selectTopic } from '../../services/learning/select-topic';
 import { learningService } from '../../services/learning/learning-service-instance';
 import { FirebaseExerciseEvaluator } from '../../services/exercise/firebase-exercise-evaluator';
+import { functionErrorMessage } from '../../services/exercise/function-error-message';
 import { availableExerciseTypes, getExerciseModule } from '../../exercises/registry';
 import type { ReviewMeter } from '../../components/exercises/review';
 import { InstrumentShell } from '../../components/instrument';
@@ -115,7 +116,7 @@ export const HomeScreen = ({ learner }: Props) => {
         } catch (err) {
             exerciseOpacity.setValue(1);
             console.error('Exercise generation failed', err);
-            setError('Unable to generate an exercise.');
+            setError(functionErrorMessage(err, 'generate'));
         } finally {
             generationInProgress.current = false;
             setGenerating(false);
@@ -171,7 +172,7 @@ export const HomeScreen = ({ learner }: Props) => {
             setResult(evaluation);
         } catch (err) {
             console.error('EVALUATION FAILED', err);
-            setError('Unable to evaluate your answer. Press ENTER to try again.');
+            setError(functionErrorMessage(err, 'evaluate'));
         } finally {
             submissionInProgress.current = false;
             setSubmitting(false);

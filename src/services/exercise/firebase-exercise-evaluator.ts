@@ -3,6 +3,7 @@ import { httpsCallable } from 'firebase/functions';
 import { functions } from '../../config/firebase';
 import type { Exercise } from '../../domain';
 import type { AnyExerciseModule } from '../../exercises/exercise-module';
+import { CALLABLE_TIMEOUT_MS } from './function-error-message';
 
 export class FirebaseExerciseEvaluator {
   /**
@@ -19,6 +20,7 @@ export class FirebaseExerciseEvaluator {
     const evaluateExercise = httpsCallable(
       functions,
       'evaluateExercise',
+      { timeout: CALLABLE_TIMEOUT_MS },
     );
 
     const result = await evaluateExercise({

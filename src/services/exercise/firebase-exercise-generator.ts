@@ -9,6 +9,7 @@ import {
 import { httpsCallable } from 'firebase/functions';
 import { functions } from '../../config/firebase';
 import { getExerciseModule } from '../../exercises/registry';
+import { CALLABLE_TIMEOUT_MS } from './function-error-message';
 
 import * as Crypto from 'expo-crypto';
 
@@ -40,6 +41,7 @@ export class FirebaseExerciseGenerator
             httpsCallable(
                 functions,
                 'generateExercise',
+                { timeout: CALLABLE_TIMEOUT_MS },
             );
 
         const result = await generateExercise(input);
