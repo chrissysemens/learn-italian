@@ -101,3 +101,10 @@ export type TranslateEnItEvaluation = z.infer<
 export type LearnerErrorCategory = z.infer<
     typeof learnerErrorCategorySchema
 >;
+/**
+ * Italian → English uses the same result shape as English → Italian:
+ * sections, a corrected translation and detected errors in the learner's text.
+ */
+export const translateItEnEvaluationSchema = translateEnItEvaluationSchema;
+
+export type TranslateItEnEvaluation = TranslateEnItEvaluation;

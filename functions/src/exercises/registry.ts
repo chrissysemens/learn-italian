@@ -1,11 +1,13 @@
 import { complete } from './complete';
 import { translateEnIt } from './translate-en-it';
+import { translateItEn } from './translate-it-en';
 import type { ExerciseDefinition } from './types';
 
 /** Exercise types the functions can generate and evaluate, keyed by ExerciseType. */
 export const exerciseDefinitions: Record<string, ExerciseDefinition> = {
     complete,
     translate_en_it: translateEnIt,
+    translate_it_en: translateItEn,
 };
 
 export const getExerciseDefinition = (type: unknown): ExerciseDefinition | null =>
