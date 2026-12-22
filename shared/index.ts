@@ -58,6 +58,22 @@ export type {
     RespondAnswer,
 } from './domain/exercises/respond-answer';
 
+// Conversation: a short role-play with an Italian partner
+export {
+    conversationContentSchema,
+    conversationEvaluationSchema,
+    conversationLimits,
+    conversationReplySchema,
+    conversationTurnSchema,
+} from './schemas/conversation-schemas';
+
+export type {
+    ConversationEvaluation,
+    ConversationExerciseContent,
+    ConversationReply,
+    ConversationTurn,
+} from './schemas/conversation-schemas';
+
 // Exercise evaluation
 export {
     completeEvaluationSchema,

@@ -22,7 +22,7 @@ export class EmptyModelOutputError extends Error {}
  * code the app can act on. HttpsErrors thrown on purpose pass through as-is.
  */
 export const toHttpsError = (
-    stage: 'generate' | 'evaluate',
+    stage: 'generate' | 'evaluate' | 'converse',
     error: unknown,
     context: Record<string, unknown>,
 ): HttpsError => {
@@ -59,5 +59,5 @@ export const toHttpsError = (
     }
 
     console.error('UNEXPECTED ERROR', { stage, ...context, error });
-    return new HttpsError('internal', stage === 'generate' ? 'Exercise generation failed.' : 'Exercise evaluation failed.');
+    return new HttpsError('internal', stage === 'generate' ? 'Exercise generation failed.' : stage === 'evaluate' ? 'Exercise evaluation failed.' : 'The conversation partner could not reply.');
 };

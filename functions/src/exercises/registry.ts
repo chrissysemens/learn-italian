@@ -1,4 +1,5 @@
 import { complete } from './complete';
+import { conversation } from './conversation';
 import { respond } from './respond';
 import { translateEnIt } from './translate-en-it';
 import { translateItEn } from './translate-it-en';
@@ -10,6 +11,7 @@ export const exerciseDefinitions: Record<string, ExerciseDefinition> = {
     translate_en_it: translateEnIt,
     translate_it_en: translateItEn,
     respond,
+    conversation,
 };
 
 export const getExerciseDefinition = (type: unknown): ExerciseDefinition | null =>
