@@ -1,4 +1,4 @@
-import { Cue, Display, Prompt, promptSizeFor } from '../instrument';
+import { Cue, Display, Listen, Prompt, promptSizeFor } from '../instrument';
 
 export type TranslationDirection = 'en_it' | 'it_en';
 
@@ -31,6 +31,7 @@ export const TranslateExercise = ({
     return (
         <>
             <Prompt size={promptSizeFor(text)}>{text}</Prompt>
+            {!toItalian && <Listen text={text} />}
             <Cue>→ {instruction ?? (toItalian ? 'scrivi in italiano' : 'translate to english')}</Cue>
             <Display
                 style={{ marginTop: 26 }}

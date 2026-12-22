@@ -1,19 +1,11 @@
 import { useState } from 'react';
 import { Pressable } from 'react-native';
 
-import { Cue, Display, Prompt } from '../instrument';
+import type { RespondExerciseContent } from '@percoso/shared';
 
-/** UI content for a "respond" exercise. No shared schema yet; mirrors what generation will need to return. */
-export interface RespondContent {
-    /** The question, in Italian. */
-    question: string;
-    /** English gloss, revealed by tapping the question. */
-    gloss?: string;
-    /** E.g. "answer in a full sentence". */
-    instruction: string;
-    /** Sentence starter shown as the placeholder, e.g. "Ieri sera ho…". */
-    starter?: string;
-}
+import { Cue, Display, Listen, Prompt, promptSizeFor } from '../instrument';
+
+export type RespondContent = Pick<RespondExerciseContent, 'question' | 'gloss' | 'instruction' | 'starter'>;
 
 interface Props {
     content: RespondContent;
@@ -24,28 +16,29 @@ interface Props {
     editable?: boolean;
 }
 
+/** Rispondi: an Italian question (readable and playable) answered in Italian. */
 export const RespondExercise = ({ content, value, onChange, onSubmit, onFocusChange, editable = true }: Props) => {
     const [showGloss, setShowGloss] = useState(false);
 
     return (
         <>
             <Pressable
-                disabled={!content.gloss}
                 onPress={() => setShowGloss(shown => !shown)}
-                accessibilityRole={content.gloss ? 'button' : undefined}
-                accessibilityHint={content.gloss ? 'Shows the English meaning' : undefined}
+                accessibilityRole="button"
+                accessibilityHint="Shows the English meaning"
             >
-                <Prompt>{content.question}</Prompt>
-                {showGloss && content.gloss && <Cue>“{content.gloss}”</Cue>}
+                <Prompt size={promptSizeFor(content.question)}>{content.question}</Prompt>
+                {showGloss && <Cue>“{content.gloss}”</Cue>}
             </Pressable>
+            <Listen text={content.question} />
             <Cue>→ {content.instruction}</Cue>
             <Display
-                style={{ marginTop: 30 }}
+                style={{ marginTop: 26 }}
                 value={value}
                 onChangeText={onChange}
                 onSubmit={onSubmit}
                 onFocusChange={onFocusChange}
-                placeholder={content.starter}
+                placeholder={content.starter ?? 'In italiano…'}
                 editable={editable}
                 accessibilityLabel="Your answer in Italian"
             />
