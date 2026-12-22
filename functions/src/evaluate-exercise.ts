@@ -10,15 +10,7 @@ import {
 import OpenAI from 'openai';
 import { zodTextFormat } from 'openai/helpers/zod';
 
-import {
-  //completeEvaluationSchema,
-  translateEnItEvaluationSchema,
-} from '@percoso/shared';
-
-import {
-  completeEvaluationPrompt,
-} from './prompts/complete-evaluation';
-
+import { getExerciseDefinition } from './exercises/registry';
 
 const openAiApiKey =
   defineSecret('OPENAI_API_KEY');
@@ -38,23 +30,29 @@ export const evaluateExercise = onCall(
         apiKey: openAiApiKey.value(),
       });
 
-      const response =
-        await openai.responses.parse({
-          model: 'gpt-6-luna',
+      // Each exercise type has its own evaluation prompt and response schema.
+      const definition = getExerciseDefinition(request.data?.exercise?.type);
 
-          instructions: completeEvaluationPrompt,
+      if (!definition) {
+        throw new HttpsError(
+          'invalid-argument',
+          'Unsupported exercise type.',
+        );
+      }
 
-          input: JSON.stringify(request.data),
+      const response = await openai.responses.parse({
+        model: 'gpt-6-luna',
+        instructions: definition.evaluation.prompt,
+        input: JSON.stringify(request.data),
+        text: {
+          format: zodTextFormat(
+            definition.evaluation.schema,
+            definition.evaluation.schemaName,
+          ),
+        },
+      });
 
-          text: {
-            format: zodTextFormat(
-              translateEnItEvaluationSchema,
-              'exercise_evaluation',
-            ),
-          },
-        });
-
-      const evaluation = response.output_parsed;
+      const evaluation: unknown = response.output_parsed;
 
       if (!evaluation) {
         throw new Error(

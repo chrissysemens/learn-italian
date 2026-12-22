@@ -1,23 +1,20 @@
 import { httpsCallable } from 'firebase/functions';
 
-import {
-  completeEvaluationSchema,
-  type CompleteAnswer,
-} from '@percoso/shared';
-
 import { functions } from '../../config/firebase';
 import type { Exercise } from '../../domain';
+import type { AnyExerciseModule } from '../../exercises/exercise-module';
 
 export class FirebaseExerciseEvaluator {
-  async evaluate(
+  /**
+   * Sends an answer to evaluateExercise and validates the result with the
+   * exercise module's schema. The module decides what to send for its type.
+   */
+  async evaluate<Result>(
+    module: AnyExerciseModule,
     exercise: Exercise,
-    answer: CompleteAnswer,
-  ) {
-    if (!exercise.completeContent) {
-      throw new Error(
-        'Exercise has no completion content.',
-      );
-    }
+    answer: unknown,
+  ): Promise<Result> {
+    const content = module.contentSchema.parse(exercise.content);
 
     const evaluateExercise = httpsCallable(
       functions,
@@ -28,23 +25,12 @@ export class FirebaseExerciseEvaluator {
       exercise: {
         id: exercise.id,
         type: exercise.type,
-        instruction: exercise.completeContent.instruction,
-        segments: exercise.completeContent.segments,
-        answers: exercise.completeContent.answers,
         competencyIds: exercise.competencyIds,
+        ...module.evaluationPayload(content),
       },
-      answer,
+      answer: module.answerPayload(answer),
     });
 
-    const evaluation = completeEvaluationSchema.parse(
-      result.data,
-    );
-
-    console.log(
-      'VALIDATED EVALUATION',
-      JSON.stringify(evaluation, null, 2),
-    );
-
-    return evaluation;
+    return module.resultSchema.parse(result.data) as Result;
   }
 }

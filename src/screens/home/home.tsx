@@ -6,7 +6,7 @@ import {
     Text,
 } from 'react-native';
 
-import { Learner, Exercise } from '../../domain';
+import { Learner, Exercise, CompetencyProgress } from '../../domain';
 import { getCompetencies, getTopics } from '../../curriculum/curriculum';
 import { FsCompetencyProgressRepo } from '../../data/firestore/fs-comptency-progress-repo';
 import { FsLearnerErrorRepo } from '../../data/firestore/fs-learner-error-repo';
@@ -14,23 +14,18 @@ import { buildCompetencyCandidates } from '../../services/learning/build-compete
 import { selectCompetency } from '../../services/learning/select-competency';
 import { buildDifficultyCandidates } from '../../services/learning/build-difficulty-candidates';
 import { selectDifficulty } from '../../services/learning/select-difficulty';
+import { selectExerciseType } from '../../services/learning/select-exercise-type';
 import { selectTopic } from '../../services/learning/select-topic';
 import { learningService } from '../../services/learning/learning-service-instance';
-import { colours } from '../../theme/colours';
-import { typography } from '../../theme/typography';
-import { CompleteExercise } from '../../components/exercises/complete';
+import { FirebaseExerciseEvaluator } from '../../services/exercise/firebase-exercise-evaluator';
+import { availableExerciseTypes, getExerciseModule } from '../../exercises/registry';
+import type { ReviewMeter } from '../../components/exercises/review';
 import { InstrumentShell } from '../../components/instrument';
 import type { KeyProps } from '../../components/instrument';
 import { Loading } from '../../components/loading';
-import { FirebaseExerciseEvaluator } from '../../services/exercise/firebase-exercise-evaluator';
-import type {
-    CompleteEvaluation,
-} from '@percoso/shared';
-import { CompleteAnswer } from '../../components/exercises/complete-answer';
-import { TranslateExercise } from '../../components/exercises/translate';
+import { colours } from '../../theme/colours';
+import { typography } from '../../theme/typography';
 import { MixerScreen } from '../mixer/mixer';
-import type { CompetencyProgress } from '../../domain';
-
 
 interface Props {
     learner: Learner;
@@ -38,27 +33,31 @@ interface Props {
 
 const progressRepo = new FsCompetencyProgressRepo();
 const errorRepo = new FsLearnerErrorRepo();
+const evaluator = new FirebaseExerciseEvaluator();
 
+/**
+ * The practice loop: generate → answer → evaluate → review → next.
+ * Everything type-specific comes from the exercise module (src/exercises).
+ */
 export const HomeScreen = ({ learner }: Props) => {
     const [exercise, setExercise] = useState<Exercise | null>(null);
+    const [answer, setAnswer] = useState<unknown>(null);
+    const [result, setResult] = useState<unknown>(null);
+    const [meters, setMeters] = useState<ReviewMeter[]>([]);
     const [generating, setGenerating] = useState(false);
-    const [error, setError] = useState<string | null>(null);
-    const [answers, setAnswers] =
-        useState<Record<string, string>>({});
-    const generationInProgress = useRef(false);
     const [submitting, setSubmitting] = useState(false);
-    const submissionInProgress = useRef(false);
-    const exerciseOpacity = useRef(new Animated.Value(1)).current;
     const [transitioning, setTransitioning] = useState(false);
-    const [exerciseRevision, setExerciseRevision] = useState(0);
-    const [evaluation, setEvaluation] =
-        useState<CompleteEvaluation | null>(null);
-    const [translationAnswer, setTranslationAnswer] =
-        useState<string>('');
+    const [error, setError] = useState<string | null>(null);
     const [focused, setFocused] = useState(false);
     const [showMixer, setShowMixer] = useState(false);
-    const [mixerProgress, setMixerProgress] =
-        useState<CompetencyProgress[]>([]);
+    const [mixerProgress, setMixerProgress] = useState<CompetencyProgress[]>([]);
+    const [exerciseRevision, setExerciseRevision] = useState(0);
+
+    const generationInProgress = useRef(false);
+    const submissionInProgress = useRef(false);
+    const exerciseOpacity = useRef(new Animated.Value(1)).current;
+
+    const module = exercise ? getExerciseModule(exercise.type) : null;
 
     useLayoutEffect(() => {
         exerciseOpacity.setValue(1);
@@ -82,32 +81,24 @@ export const HomeScreen = ({ learner }: Props) => {
                 errorRepo.getByLearner(learner.id),
             ]);
 
-            const candidates = buildCompetencyCandidates(
-                competencies,
-                progress,
-                learnerErrors,
+            const competencyId = selectCompetency(
+                buildCompetencyCandidates(competencies, progress, learnerErrors),
             );
-
-            const competencyId = selectCompetency(candidates);
-            const competency = competencies.find(
-                item => item.id === competencyId,
-            );
+            const competency = competencies.find(item => item.id === competencyId);
 
             if (!competency || topics.length === 0) {
                 throw new Error('No curriculum available.');
             }
 
-            const selectedProgress = progress.find(
-                item => item.competencyId === competencyId,
-            );
-
             const difficulty = selectDifficulty(
-                buildDifficultyCandidates(selectedProgress),
+                buildDifficultyCandidates(
+                    progress.find(item => item.competencyId === competencyId),
+                ),
             );
 
             const generated = await learningService.generateExercise(
                 learner.currentLevel,
-                'translate_en_it',
+                selectExerciseType(availableExerciseTypes),
                 difficulty,
                 {
                     competencies: [competency],
@@ -115,9 +106,10 @@ export const HomeScreen = ({ learner }: Props) => {
                 },
             );
 
-            setAnswers({});
-            setTranslationAnswer('');
-            setEvaluation(null);
+            setAnswer(getExerciseModule(generated.type).emptyAnswer());
+            setResult(null);
+            setMeters([]);
+            setFocused(false);
             setExerciseRevision(revision => revision + 1);
             setExercise(generated);
         } catch (err) {
@@ -134,60 +126,60 @@ export const HomeScreen = ({ learner }: Props) => {
         void generateExercise();
     }, [generateExercise]);
 
-    const submitAnswer = async (submittedAnswers: Record<string, string>) => {
-        if (!exercise?.completeContent || evaluation || submissionInProgress.current || submitting || transitioning || generating) {
+    /**
+     * Applies an evaluation to the learner model (mastery, learner errors) and
+     * returns meters for the review. A failure here never blocks the review.
+     */
+    const recordProgress = async (evaluated: Exercise, evaluation: unknown): Promise<ReviewMeter[]> => {
+        try {
+            const changes = await learningService.recordEvaluation(
+                learner.id,
+                evaluated,
+                getExerciseModule(evaluated.type).toEvaluation(evaluation),
+            );
+            const names = new Map(
+                getCompetencies(learner.currentLevel).map(item => [item.id, item.name]),
+            );
+            return changes.map(change => ({
+                label: names.get(change.competencyId) ?? change.competencyId,
+                mastery: change.after,
+                delta: change.after - change.before,
+            }));
+        } catch (err) {
+            console.error('Recording progress failed', err);
+            return [];
+        }
+    };
+
+    const submit = async (submitted: unknown) => {
+        if (!exercise || !module || result !== null || submissionInProgress.current || submitting || transitioning || generating) {
             return;
         }
-        const blanks = exercise.completeContent.segments.filter(segment => segment.type !== 'text');
-        if (!blanks.length || !blanks.every(blank => submittedAnswers[blank.id]?.trim())) return;
+        const content = module.contentSchema.parse(exercise.content);
+        if (!module.isAnswerReady(submitted, content)) return;
 
         submissionInProgress.current = true;
-        setAnswers(submittedAnswers);
+        setAnswer(submitted);
         setSubmitting(true);
         setError(null);
-        setTransitioning(true);
+        setFocused(false);
         Keyboard.dismiss();
 
         try {
-            console.log('SUBMITTING FOR EVALUATION');
-
-            const evaluator = new FirebaseExerciseEvaluator();
-
-            const evaluation = await evaluator.evaluate(
-                exercise,
-                {
-                    type: 'complete',
-                    values: submittedAnswers,
-                },
-            );
-
-            console.log(
-                'EVALUATION RESULT',
-                JSON.stringify(evaluation, null, 2),
-            );
-
-            setEvaluation(evaluation);
-
-            /*await new Promise<void>(resolve => {
-                Animated.timing(exerciseOpacity, {
-                    toValue: 0,
-                    duration: 800,
-                    useNativeDriver: true,
-                }).start(() => resolve());
-            });*/
-
-        } catch (error) {
-            console.error('EVALUATION FAILED', error);
-            setError('Unable to evaluate your answers. Press Done to try again.');
+            const evaluation = await evaluator.evaluate(module, exercise, submitted);
+            setMeters(await recordProgress(exercise, evaluation));
+            setResult(evaluation);
+        } catch (err) {
+            console.error('EVALUATION FAILED', err);
+            setError('Unable to evaluate your answer. Press ENTER to try again.');
         } finally {
             submissionInProgress.current = false;
             setSubmitting(false);
-            setTransitioning(false);
         }
     };
 
     const nextExercise = async () => {
-        if (!exercise?.completeContent || !evaluation || generationInProgress.current || transitioning) return;
+        if (!exercise || result === null || generationInProgress.current || transitioning) return;
 
         setTransitioning(true);
         Keyboard.dismiss();
@@ -203,6 +195,12 @@ export const HomeScreen = ({ learner }: Props) => {
         } finally {
             setTransitioning(false);
         }
+    };
+
+    const skip = async () => {
+        if (generationInProgress.current || transitioning) return;
+        Keyboard.dismiss();
+        await generateExercise();
     };
 
     const openMixer = async () => {
@@ -231,80 +229,57 @@ export const HomeScreen = ({ learner }: Props) => {
         return <Loading text="Preparing your exercise..." />;
     }
 
-    const blanksFilled = !!exercise?.completeContent?.segments
-        .filter(segment => segment.type !== 'text')
-        .every(blank => answers[blank.id]?.trim());
-
-    const skip = async () => {
-        if (generationInProgress.current || transitioning) return;
-        Keyboard.dismiss();
-        await generateExercise();
-    };
+    const content = exercise && module ? module.contentSchema.parse(exercise.content) : null;
+    const reviewing = result !== null;
 
     const keys: KeyProps[] = [];
     if (error && !exercise) {
         keys.push({ label: 'RETRY', glyph: '↺', hint: 'Try generating again', onPress: () => void generateExercise(), hot: true, disabled: generating });
-    } else if (evaluation) {
+    } else if (reviewing) {
         keys.push({ label: 'NEXT', glyph: '→', hint: 'Next exercise', onPress: () => void nextExercise(), hot: true, disabled: generating || transitioning });
-    } else if (exercise) {
-        keys.push({ label: 'SKIP', glyph: '↷', hint: 'Skip this exercise', onPress: () => void skip(), disabled: generating || transitioning });
-        if (exercise.completeContent) {
-            keys.push({
-                label: submitting ? 'EVALUATING' : 'ENTER',
-                glyph: '⏎',
-                hint: 'Submit your answer',
-                onPress: () => void submitAnswer(answers),
-                hot: true,
-                disabled: submitting || transitioning || !blanksFilled,
-                span: 2,
-            });
-        }
+    } else if (module && content !== null) {
+        keys.push({ label: 'SKIP', glyph: '↷', hint: 'Skip this exercise', onPress: () => void skip(), disabled: generating || transitioning || submitting });
+        keys.push({
+            label: submitting ? 'EVALUATING' : 'ENTER',
+            glyph: '⏎',
+            hint: 'Submit your answer',
+            onPress: () => void submit(answer),
+            hot: true,
+            disabled: submitting || transitioning || !module.isAnswerReady(answer, content),
+            span: 2,
+        });
     }
 
     return (
         <InstrumentShell
             level={learner.currentLevel}
-            status={evaluation ? 'REVIEW' : undefined}
+            status={reviewing ? 'REVIEW' : undefined}
             channel={exercise?.type}
             keys={keys}
             focused={focused}
             onProgress={() => void openMixer()}
         >
-            {exercise?.type === 'complete' &&
-                exercise.completeContent && (
-                    <Animated.View
-                        key={exerciseRevision}
-                        style={{ opacity: exerciseOpacity, flex: 1 }}
-                        pointerEvents={transitioning ? 'none' : 'auto'}
-                    >
-                        {evaluation ? (
-                            <CompleteAnswer
-                                content={exercise.completeContent}
-                                answers={answers}
-                                evaluation={evaluation}
-                            />
-                        ) : (
-                            <CompleteExercise
-                                key={`${exercise.id}-${exerciseRevision}`}
-                                content={exercise.completeContent}
-                                onChange={setAnswers}
-                                onSubmit={submitAnswer}
-                            />
-                        )}
-                    </Animated.View>
-                )}
-            {exercise?.type === 'translate_en_it' &&
-                exercise.translateEnItContent && (
-                    // Translation evaluation is not wired to the backend yet, so Return only dismisses the keyboard.
-                    <TranslateExercise
-                        direction="en_it"
-                        text={exercise.translateEnItContent.text}
-                        value={translationAnswer}
-                        onChange={setTranslationAnswer}
-                        onSubmit={() => Keyboard.dismiss()}
-                        onFocusChange={setFocused}
-                    />
-                )}
+            {exercise && module && content !== null && (
+                <Animated.View
+                    key={exerciseRevision}
+                    style={{ opacity: exerciseOpacity }}
+                    pointerEvents={transitioning ? 'none' : 'auto'}
+                >
+                    {reviewing ? (
+                        <module.Review content={content} answer={answer} result={result} meters={meters} />
+                    ) : (
+                        <module.View
+                            key={exercise.id}
+                            content={content}
+                            answer={answer}
+                            onChange={setAnswer}
+                            onSubmit={value => void submit(value)}
+                            onFocusChange={setFocused}
+                            editable={!submitting}
+                        />
+                    )}
+                </Animated.View>
+            )}
             {error && (
                 <Text style={styles.error}>{error}</Text>
             )}

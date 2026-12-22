@@ -183,6 +183,7 @@ npx expo-doctor
 - `App.tsx` - application entry point, font loading, and learner initialization
 - `src/screens` - splash, home, and error screens
 - `src/components` - reusable UI and exercise components
+- `src/exercises` - one module per exercise type (content, answer, evaluation, views) and the registry
 - `src/config` - Firebase and environment configuration
 - `src/domain` - domain models and barrel exports
 - `src/data` - repository interfaces and Firestore/mock implementations
@@ -190,10 +191,28 @@ npx expo-doctor
 - `src/services/learning` - learning rules and progress updates
 - `src/curriculum` - CEFR curriculum data
 - `functions/src` - AI exercise generation and evaluation Cloud Functions
+- `functions/src/exercises` - one definition per exercise type (generation and evaluation schemas and prompts)
 - `shared` - shared exercise types and Zod schemas
 - `instagram-studio` - local Instagram carousel editor and PNG exporter
 - `ladder` - learning progression notes by CEFR level
 - `TODO.md` - deferred product and learning-model decisions
+
+### Adding an exercise type
+
+Each type is self-contained. To add one:
+
+1. **Shared schemas** (`shared/schemas`): the generated content and the evaluation result. Export them from `shared/index.ts`.
+2. **Functions** (`functions/src/exercises/<type>.ts`): generation prompts and schema, an optional text length limit, and the evaluation prompt and schema. Add it to `functions/src/exercises/registry.ts`.
+3. **App** (`src/exercises/<type>.tsx`): a module with:
+   - the content and result schemas;
+   - the empty answer and when it's ready to submit;
+   - the evaluation payload;
+   - the mapping to the domain `Evaluation`;
+   - the `View` and `Review` components.
+
+   Add it to `src/exercises/registry.ts`.
+
+Home picks among registered types automatically and stays type-agnostic.
 
 ## Firestore Collections
 

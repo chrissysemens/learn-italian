@@ -8,10 +8,7 @@ import {
 } from '../../interfaces';
 import { httpsCallable } from 'firebase/functions';
 import { functions } from '../../config/firebase';
-import {
-    completeContentSchema,
-    translateEnItContentSchema,
-} from '@percoso/shared';
+import { getExerciseModule } from '../../exercises/registry';
 
 import * as Crypto from 'expo-crypto';
 
@@ -65,37 +62,14 @@ export class FirebaseExerciseGenerator
             referenceAnswers: [],
         };
 
-        switch (request.type) {
-            case 'complete': {
-                const generated = completeContentSchema.parse(
-                    result.data,
-                );
+        const module = getExerciseModule(request.type);
+        const content = module.contentSchema.parse(result.data);
 
-                return {
-                    ...baseExercise,
-                    type: 'complete',
-                    prompt: generated.instruction,
-                    completeContent: generated,
-                };
-            }
-
-            case 'translate_en_it': {
-                const generated = translateEnItContentSchema.parse(
-                    result.data,
-                );
-
-                return {
-                    ...baseExercise,
-                    type: 'translate_en_it',
-                    prompt: generated.instruction,
-                    translateEnItContent: generated,
-                };
-            }
-
-            default:
-                throw new Error(
-                    `Unsupported exercise type: ${request.type}`,
-                );
-        }
+        return {
+            ...baseExercise,
+            type: request.type,
+            prompt: module.promptOf(content),
+            content,
+        };
     }
 }

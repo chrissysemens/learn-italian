@@ -12,6 +12,12 @@ import { updateLearnerError } from './update-learner-error';
 import { updateLearnerErrorSuccess } from './update-learning-error-success';
 import { ExerciseGenerationContext } from '../../domain/exercise-generation-context';
 
+export interface MasteryChange {
+    competencyId: string;
+    before: number;
+    after: number;
+}
+
 export class LearningService {
     constructor(
         private readonly exerciseGenerator: ExerciseGenerator,
@@ -46,6 +52,23 @@ export class LearningService {
             assisted,
         });
 
+        await this.recordEvaluation(learnerId, exercise, evaluation);
+
+        return evaluation;
+    }
+
+    /**
+     * Applies an evaluation to the learner model: competency mastery and
+     * learner errors. Returns each competency's mastery before and after,
+     * for showing the change on the review screen.
+     */
+    async recordEvaluation(
+        learnerId: string,
+        exercise: Exercise,
+        evaluation: Evaluation,
+    ): Promise<MasteryChange[]> {
+        const changes: MasteryChange[] = [];
+
         for (const competencyEvaluation of evaluation.competencyEvaluations) {
             const existing = await this.competencyProgressRepo.get(
                 learnerId,
@@ -69,6 +92,12 @@ export class LearningService {
                 learnerId,
                 updated,
             );
+
+            changes.push({
+                competencyId: competencyEvaluation.competencyId,
+                before: progress.mastery,
+                after: updated.mastery,
+            });
             if (competencyEvaluation.score > 0) {
                 const learnerErrors =
                     await this.learnerErrorRepo.getByCompetency(
@@ -123,6 +152,6 @@ export class LearningService {
             );
         }
 
-        return evaluation;
+        return changes;
     }
 }
