@@ -37,6 +37,27 @@ export type {
     TranslateItEnExerciseContent,
 } from './schemas/translate-it-en-content-schema';
 
+// Rispondi: answer an Italian question in Italian
+export {
+    respondContentSchema,
+} from './schemas/respond-content-schema';
+
+export type {
+    RespondExerciseContent,
+} from './schemas/respond-content-schema';
+
+export {
+    respondEvaluationSchema,
+} from './schemas/respond-evaluation-schema';
+
+export type {
+    RespondEvaluation,
+} from './schemas/respond-evaluation-schema';
+
+export type {
+    RespondAnswer,
+} from './domain/exercises/respond-answer';
+
 // Exercise evaluation
 export {
     completeEvaluationSchema,

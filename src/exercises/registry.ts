@@ -1,5 +1,6 @@
 import type { ExerciseType } from '../../types';
 import { completeExercise } from './complete';
+import { respondExercise } from './respond';
 import type { AnyExerciseModule } from './exercise-module';
 import { translateEnItExercise, translateItEnExercise } from './translate';
 
@@ -8,6 +9,7 @@ const modules: AnyExerciseModule[] = [
     completeExercise,
     translateEnItExercise,
     translateItEnExercise,
+    respondExercise,
 ];
 
 const byType = new Map<ExerciseType, AnyExerciseModule>(
