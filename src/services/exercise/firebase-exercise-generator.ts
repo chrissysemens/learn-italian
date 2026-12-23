@@ -7,7 +7,6 @@ import {
     ExerciseGenerator,
 } from '../../interfaces';
 import { httpsCallable } from 'firebase/functions';
-import { env } from '../../config/env';
 import { functions } from '../../config/firebase';
 import { getExerciseModule } from '../../exercises/registry';
 import { CALLABLE_TIMEOUT_MS } from './function-error-message';
@@ -45,8 +44,7 @@ export class FirebaseExerciseGenerator
                 { timeout: CALLABLE_TIMEOUT_MS },
             );
 
-        // learnerId attributes AI usage (functions/src/usage); self-reported until auth exists.
-        const result = await generateExercise({ ...input, learnerId: env.learnerId });
+        const result = await generateExercise(input);
 
         console.log(
             'RAW RESPONSE',

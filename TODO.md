@@ -17,8 +17,9 @@ Populate competency-specific `errorRules` for the A1 curriculum.
 
 Current testing limitation:
 
-- The learner ID is hardcoded for testing with one learner.
-- Replace this with dynamic learner identification before supporting multiple real learners.
+- Done: learners sign in with Firebase Auth (Google), and each learner is `learners/{uid}`.
+- Next: email OTP sign-in, a magic-link fallback, and Facebook/Apple if the app goes to iOS (Apple requires Sign in with Apple alongside other social logins).
+- Consider App Check (Play Integrity), so only the real app can call the functions.
 
 ## 2. Core learning surface
 
@@ -167,7 +168,7 @@ V1 heuristic:
 - Add server-side usage enforcement before commercial launch; do not trust client-side counters.
 - Consider separate internal abuse and cost controls for Teach Me, evaluation, and other model operations without exposing API-call accounting to the learner.
 - Determine final allowances and paid pricing from measured real-world model usage and costs during testing.
-- Measurement is in place: every OpenAI call writes an `aiUsage` document (server-only) with the stage, exercise type, learner, and token counts, plus an estimated cost once `functions/src/usage/pricing.ts` is filled in. `learnerId` is self-reported by the app until Firebase Auth exists.
+- Measurement is in place: every OpenAI call writes an `aiUsage` document (server-only) with the stage, exercise type, learner, and token counts, plus an estimated cost once `functions/src/usage/pricing.ts` is filled in. `learnerId` is the signed-in user's uid, and a per-user daily cap (`usageDaily`) guards cost.
 
 # Should Have
 

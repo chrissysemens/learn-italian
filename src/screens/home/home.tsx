@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
+    Alert,
     Animated,
     Keyboard,
     StyleSheet,
@@ -31,6 +32,7 @@ import { MixerScreen } from '../mixer/mixer';
 
 interface Props {
     learner: Learner;
+    onSignOut: () => void;
 }
 
 const progressRepo = new FsCompetencyProgressRepo();
@@ -41,7 +43,7 @@ const evaluator = new FirebaseExerciseEvaluator();
  * The practice loop: generate → answer → evaluate → review → next.
  * Everything type-specific comes from the exercise module (src/exercises).
  */
-export const HomeScreen = ({ learner }: Props) => {
+export const HomeScreen = ({ learner, onSignOut }: Props) => {
     const [exercise, setExercise] = useState<Exercise | null>(null);
     const [answer, setAnswer] = useState<unknown>(null);
     const [result, setResult] = useState<unknown>(null);
@@ -317,6 +319,14 @@ export const HomeScreen = ({ learner }: Props) => {
             keys={keys}
             focused={focused}
             onProgress={() => void openMixer()}
+            onMenu={() => Alert.alert(
+                'Sign out?',
+                learner.email || undefined,
+                [
+                    { text: 'Cancel', style: 'cancel' },
+                    { text: 'Sign out', style: 'destructive', onPress: onSignOut },
+                ],
+            )}
         >
             {exercise && module && content !== null && (
                 <Animated.View

@@ -7,6 +7,8 @@
     "@expo-google-fonts/jetbrains-mono": "0.4.1",
     "@expo-google-fonts/manrope": "^0.4.2",
     "@percoso/shared": "file:shared",
+    "@react-native-async-storage/async-storage": "2.2.0",
+    "@react-native-google-signin/google-signin": "17.0.0",
     "@sentry/react-native": "~7.11.0",
     "env": "^0.0.2",
     "expo": "~57.0.26",

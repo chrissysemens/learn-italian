@@ -19,6 +19,8 @@ import {
     openAiClientOptions,
     toHttpsError,
 } from './errors';
+import { requireUid } from './auth';
+import { assertWithinDailyLimit } from './usage/daily-limit';
 import { AI_MODEL } from './ai-model';
 import { recordUsage } from './usage/record-usage';
 import { conversationTurnPrompt } from './prompts/conversation-turn';
@@ -47,6 +49,9 @@ export const converseTurn = onCall(
         timeoutSeconds: FUNCTION_TIMEOUT_SECONDS,
     },
     async request => {
+        const uid = requireUid(request);
+        await assertWithinDailyLimit(uid);
+
         const parsed = requestSchema.safeParse(request.data);
         if (!parsed.success) {
             throw new HttpsError('invalid-argument', 'Invalid conversation turn request.');
@@ -77,7 +82,7 @@ export const converseTurn = onCall(
             await recordUsage(response.usage, {
                 stage: 'converse',
                 model: AI_MODEL,
-                learnerId: request.data?.learnerId,
+                learnerId: uid,
                 exerciseType: 'conversation',
                 level: exercise.level,
             });

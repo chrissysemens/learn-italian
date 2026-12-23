@@ -40,7 +40,7 @@ npm install
 npm install --prefix functions
 ```
 
-Create a `.env` file in the project root. It is ignored by Git. Add the Firebase Web app configuration and the learner document ID:
+Create a `.env` file in the project root. It is ignored by Git. Add the Firebase Web app configuration and the Google web client ID:
 
 ```env
 EXPO_PUBLIC_FIREBASE_API_KEY=your_firebase_api_key
@@ -49,18 +49,32 @@ EXPO_PUBLIC_FIREBASE_PROJECT_ID=your-project-id
 EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET=your-project.firebasestorage.app
 EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=your_sender_id
 EXPO_PUBLIC_FIREBASE_APP_ID=your_app_id
-EXPO_PUBLIC_LEARNER_ID=your_firestore_learner_document_id
+EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID=your_web_oauth_client_id.apps.googleusercontent.com
 # Optional: crash/error reporting (Sentry). Leave unset to disable.
 EXPO_PUBLIC_SENTRY_DSN=
 ```
 
-The Firebase configuration is read by `src/config/firebase.ts`. The app expects a learner document at:
+The Firebase configuration is read by `src/config/firebase.ts`.
 
-```text
-learners/{EXPO_PUBLIC_LEARNER_ID}
-```
+### Sign-in
 
-The learner document should include `firstName`, `surname`, `email`, `currentLevel`, and `createdAt`.
+Learners sign in with **Google**; email OTP is planned. On first sign-in, the app creates `learners/{uid}` at A1, taking the name from the Google account. Learners without a name are asked "Come ti chiami?" once.
+
+One-time setup:
+
+1. **Firebase console → Authentication → Sign-in method:** enable **Google**.
+2. **Web client ID:** copy it from the Google provider's "Web SDK configuration" into `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID`, both in `.env` and as an EAS environment variable.
+3. **Android app and SHA-1s:** in Firebase project settings, add an Android app with package `com.chrissysemens.learnitalian`. Then add the SHA-1 fingerprint of every signing key you use:
+   - **Local debug:** after `npx expo run:android`, run `cd android && ./gradlew signingReport`.
+   - **EAS builds:** run `eas credentials`.
+   - **Play App Signing:** use the app signing key from the Play Console.
+
+   Google sign-in fails with `DEVELOPER_ERROR` for any build whose SHA-1 isn't registered.
+4. Native rebuild, because Google Sign-In is a native module.
+
+Access is enforced server-side:
+- **Firestore rules:** each user reads and writes only `learners/{their uid}/**`. Everything else is server-only.
+- **Functions:** every AI function requires a signed-in user, and each user is capped at `DAILY_AI_CALL_LIMIT` AI calls per day (`functions/src/usage/daily-limit.ts`). Set a monthly budget on the OpenAI project too.
 
 ### Local Backend
 
@@ -82,10 +96,13 @@ This runs the Functions emulator only; Firestore still connects to your configur
 
 ### Firebase Functions
 
-The backend exports two callable functions from `functions/src/index.ts`:
+The backend exports three callable functions from `functions/src/index.ts`:
 
-- `generateExercise` — generates fill-in-the-blank and English-to-Italian translation exercises with OpenAI.
-- `evaluateExercise` — evaluates submitted answers with OpenAI and returns structured feedback.
+- `generateExercise`: generates an exercise of any registered type (`functions/src/exercises`).
+- `evaluateExercise`: marks a submitted answer and returns structured feedback.
+- `converseTurn`: writes the conversation partner's next line in Dialogo.
+
+All three require a signed-in user and count towards the per-user daily limit.
 
 Prompts live in `functions/src/prompts`; shared types and response schemas live in `shared`.
 
@@ -234,12 +251,12 @@ Home picks among registered types automatically and stays type-agnostic.
 The current data model uses:
 
 ```text
-learners/{learnerId}
-learners/{learnerId}/competencyProgress/{competencyId}
-learners/{learnerId}/errors/{competencyId}__{errorType}
+learners/{uid}
+learners/{uid}/competencyProgress/{competencyId}
+learners/{uid}/errors/{competencyId}__{errorType}
 aiUsage/{autoId}
+usageDaily/{uid}_{yyyy-mm-dd}
 ```
 
 `aiUsage` is written only by the Cloud Functions, one document per OpenAI call. Each document holds `stage`, `model`, `exerciseType`, `learnerId`, token counts and `estimatedCostUsd`. Clients can't read it, because the rules only open `learners/`. Set model prices in `functions/src/usage/pricing.ts` to get cost estimates.
 
-Use Firebase Authentication and Firestore Security Rules before using the app with production data.

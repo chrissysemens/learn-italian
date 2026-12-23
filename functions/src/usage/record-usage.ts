@@ -1,6 +1,7 @@
 import { getApps, initializeApp } from 'firebase-admin/app';
 import { FieldValue, getFirestore } from 'firebase-admin/firestore';
 
+import { countAiCall } from './daily-limit';
 import { modelPricing } from './pricing';
 
 /** The `usage` block of an OpenAI Responses API result. */
@@ -15,8 +16,8 @@ interface ResponseUsage {
 export interface UsageContext {
     stage: 'generate' | 'evaluate' | 'converse';
     model: string;
-    /** Self-reported by the app until Firebase Auth exists. */
-    learnerId?: unknown;
+    /** The signed-in user's uid. */
+    learnerId: string;
     exerciseType?: unknown;
     level?: unknown;
     /** E.g. 2 for the first length-limit retry. */
@@ -48,6 +49,7 @@ export const recordUsage = async (
     usage: ResponseUsage | null | undefined,
     context: UsageContext,
 ): Promise<void> => {
+    await countAiCall(context.learnerId);
     try {
         if (!usage) {
             console.warn('AI USAGE MISSING', { stage: context.stage, model: context.model });
@@ -58,7 +60,7 @@ export const recordUsage = async (
             createdAt: FieldValue.serverTimestamp(),
             stage: context.stage,
             model: context.model,
-            learnerId: asString(context.learnerId),
+            learnerId: context.learnerId,
             exerciseType: asString(context.exerciseType),
             level: asString(context.level),
             attempt: context.attempt ?? 1,

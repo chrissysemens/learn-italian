@@ -4,8 +4,11 @@ import {
 import { useEffect, useState } from 'react';
 import { Learner } from './src/domain';
 import { HomeScreen } from './src/screens/home/home';
-import { FSLearnerRepo } from './src/data/firestore/fs-learner-repo';
-import { env } from './src/config/env';
+import { SignInScreen } from './src/screens/sign-in/sign-in';
+import { loadOrCreateLearner, saveLearner } from './src/services/auth/load-learner';
+import { NameScreen } from './src/screens/sign-in/name';
+import { signOut, subscribeToAuth } from './src/services/auth/session';
+import { reportError } from './src/services/monitoring/sentry';
 import { StatusBar } from 'expo-status-bar';
 import { useAppFonts } from './src/theme/fonts';
 import { ErrorScreen } from './src/screens/error/error';
@@ -31,54 +34,58 @@ const appStyles = StyleSheet.create({
     },
 });
 
-function AppContent() {
-    const [learner, setLearner] = useState<Learner | null>(null);
-    const [error, setError] = useState<Error | null>(null);
-    const [loading, setLoading] = useState(true);
-    
+type AuthState =
+    | { status: 'loading' }
+    | { status: 'signed-out' }
+    | { status: 'signed-in'; learner: Learner }
+    | { status: 'error' };
 
+function AppContent() {
+    const [state, setState] = useState<AuthState>({ status: 'loading' });
     const [fontsLoaded] = useAppFonts();
 
-    const learnerRepo = new FSLearnerRepo();
-
-    useEffect(() => {
-        const loadLearner = async () => {
-            try {
-                if (!env.learnerId) {
-                    throw new Error(
-                        'EXPO_PUBLIC_LEARNER_ID is not configured.',
-                    );
-                }
-
-                setLearner(
-                    await learnerRepo.get(env.learnerId),
-                );
-            } catch (loadError) {
+    // Firebase restores the session from storage; the listener fires once with
+    // the saved user (or null) and again on every sign-in / sign-out.
+    useEffect(() => subscribeToAuth(user => {
+        if (!user) {
+            setState({ status: 'signed-out' });
+            return;
+        }
+        setState({ status: 'loading' });
+        loadOrCreateLearner(user)
+            .then(learner => setState({ status: 'signed-in', learner }))
+            .catch(loadError => {
                 console.error('Unable to load learner:', loadError);
-                setError(
-                    loadError instanceof Error
-                        ? loadError
-                        : new Error('Unable to load learner.'),
-                );
-            } finally {
-                setLoading(false);
-            }
-        };
+                reportError(loadError, { stage: 'load-learner' });
+                setState({ status: 'error' });
+            });
+    }), []);
 
-        loadLearner();
-    }, []);
-
-    if(!loading && error) {
-        return <ErrorScreen />;
-    }
-
-    if (!fontsLoaded || loading) {
+    if (!fontsLoaded || state.status === 'loading') {
         return <SplashScreen />;
     }
 
-    if(!loading && !error && learner) {
-        return <HomeScreen learner={learner} />;
+    if (state.status === 'error') {
+        return <ErrorScreen />;
     }
+
+    if (state.status === 'signed-out') {
+        return <SignInScreen />;
+    }
+
+    if (!state.learner.firstName) {
+        return (
+            <NameScreen
+                onSave={async firstName => {
+                    const learner = { ...state.learner, firstName };
+                    await saveLearner(learner);
+                    setState({ status: 'signed-in', learner });
+                }}
+            />
+        );
+    }
+
+    return <HomeScreen learner={state.learner} onSignOut={() => void signOut()} />;
 }
 
 /*import React, { useEffect, useState } from 'react';
