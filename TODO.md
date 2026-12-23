@@ -62,6 +62,15 @@ Current testing limitation:
 - Normal tap performs the action.
 - Provide accessibility labels independently of visible labels.
 
+### Conversation (Dialogo) partner behaviour by level
+
+Decided 2026-12-22. A1 ships with the partner **always playing along**: they work out what the learner meant and carry on, with no explicit corrections during the chat. A light ● marks a turn with a mistake, and the full review comes at the end. The rule lives in `functions/src/prompts/conversation-turn.ts` (`unclearItalianRule`).
+
+Further up the ladder:
+
+- **B (B1+):** the partner asks for clarification when the meaning genuinely breaks ("Scusa, intendi *ieri* o *domani*?"), but never for small slips.
+- **C (optional "hard mode"):** the partner takes mistakes literally ("Ah, *domani* sei andato al mare?"). It's memorable, but can feel harsh, so make it opt-in.
+
 ## 3. Answer feedback and attempt state
 
 ### Error feedback UI

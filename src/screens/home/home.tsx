@@ -47,6 +47,8 @@ export const HomeScreen = ({ learner }: Props) => {
     const [meters, setMeters] = useState<ReviewMeter[]>([]);
     const [generating, setGenerating] = useState(false);
     const [submitting, setSubmitting] = useState(false);
+    /** A multi-turn step (e.g. waiting for the conversation partner) is running. */
+    const [stepping, setStepping] = useState(false);
     const [transitioning, setTransitioning] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [focused, setFocused] = useState(false);
@@ -107,7 +109,8 @@ export const HomeScreen = ({ learner }: Props) => {
                 },
             );
 
-            setAnswer(getExerciseModule(generated.type).emptyAnswer());
+            const generatedModule = getExerciseModule(generated.type);
+            setAnswer(generatedModule.emptyAnswer(generatedModule.contentSchema.parse(generated.content)));
             setResult(null);
             setMeters([]);
             setFocused(false);
@@ -149,6 +152,41 @@ export const HomeScreen = ({ learner }: Props) => {
         } catch (err) {
             console.error('Recording progress failed', err);
             return [];
+        }
+    };
+
+    /** Runs a multi-turn step, e.g. sends a conversation line and waits for the reply. */
+    const runStep = async (current: unknown) => {
+        if (!exercise || !module?.step || result !== null || submissionInProgress.current || transitioning || generating) {
+            return;
+        }
+        const content = module.contentSchema.parse(exercise.content);
+        if (!module.step.isReady(current, content)) return;
+
+        submissionInProgress.current = true;
+        setAnswer(current);
+        setStepping(true);
+        setError(null);
+
+        try {
+            setAnswer(await module.step.run(current, content, exercise));
+        } catch (err) {
+            console.error('STEP FAILED', err);
+            setError(functionErrorMessage(err, 'converse'));
+        } finally {
+            submissionInProgress.current = false;
+            setStepping(false);
+        }
+    };
+
+    /** ENTER / Return: evaluate when the answer is complete, otherwise run the type's step (if any). */
+    const enter = (value: unknown) => {
+        if (!exercise || !module) return;
+        const content = module.contentSchema.parse(exercise.content);
+        if (module.isAnswerReady(value, content)) {
+            void submit(value);
+        } else if (module.step) {
+            void runStep(value);
         }
     };
 
@@ -239,16 +277,29 @@ export const HomeScreen = ({ learner }: Props) => {
     } else if (reviewing) {
         keys.push({ label: 'NEXT', glyph: '→', hint: 'Next exercise', onPress: () => void nextExercise(), hot: true, disabled: generating || transitioning });
     } else if (module && content !== null) {
-        keys.push({ label: 'SKIP', glyph: '↷', hint: 'Skip this exercise', onPress: () => void skip(), disabled: generating || transitioning || submitting });
-        keys.push({
-            label: submitting ? 'EVALUATING' : 'ENTER',
-            glyph: '⏎',
-            hint: 'Submit your answer',
-            onPress: () => void submit(answer),
-            hot: true,
-            disabled: submitting || transitioning || !module.isAnswerReady(answer, content),
-            span: 2,
-        });
+        keys.push({ label: 'SKIP', glyph: '↷', hint: 'Skip this exercise', onPress: () => void skip(), disabled: generating || transitioning || submitting || stepping });
+        const ready = module.isAnswerReady(answer, content);
+        if (module.step && !ready) {
+            keys.push({
+                label: stepping ? 'WAITING' : module.step.label,
+                glyph: '⏎',
+                hint: 'Send',
+                onPress: () => void runStep(answer),
+                hot: true,
+                disabled: stepping || transitioning || !module.step.isReady(answer, content),
+                span: 2,
+            });
+        } else {
+            keys.push({
+                label: submitting ? 'EVALUATING' : 'ENTER',
+                glyph: '⏎',
+                hint: 'Submit your answer',
+                onPress: () => void submit(answer),
+                hot: true,
+                disabled: submitting || transitioning || !ready,
+                span: 2,
+            });
+        }
     }
 
     return (
@@ -274,9 +325,9 @@ export const HomeScreen = ({ learner }: Props) => {
                             content={content}
                             answer={answer}
                             onChange={setAnswer}
-                            onSubmit={value => void submit(value)}
+                            onSubmit={enter}
                             onFocusChange={setFocused}
-                            editable={!submitting}
+                            editable={!submitting && !stepping}
                         />
                     )}
                 </Animated.View>

@@ -3,7 +3,7 @@ import type { ZodType } from 'zod';
 
 import type { ExerciseType } from '../../types';
 import type { ReviewMeter } from '../components/exercises/review';
-import type { Evaluation } from '../domain';
+import type { Evaluation, Exercise } from '../domain';
 
 export interface ExerciseViewProps<Content, Answer> {
     content: Content;
@@ -39,8 +39,19 @@ export interface ExerciseModule<Content, Answer, Result> {
     resultSchema: ZodType<Result>;
     /** Short text stored as Exercise.prompt. */
     promptOf: (content: Content) => string;
-    emptyAnswer: () => Answer;
+    emptyAnswer: (content: Content) => Answer;
+    /** True when the answer can be submitted for evaluation (ENTER). */
     isAnswerReady: (answer: Answer, content: Content) => boolean;
+    /**
+     * Optional intermediate step for multi-turn types (e.g. a conversation):
+     * until the answer is ready, ENTER runs this instead of evaluating.
+     */
+    step?: {
+        /** Key label, e.g. "SEND". */
+        label: string;
+        isReady: (answer: Answer, content: Content) => boolean;
+        run: (answer: Answer, content: Content, exercise: Exercise) => Promise<Answer>;
+    };
     /** Type-specific fields sent as `exercise` to evaluateExercise (id, type and competencyIds are added). */
     evaluationPayload: (content: Content) => Record<string, unknown>;
     /** Sent as `answer` to evaluateExercise. */

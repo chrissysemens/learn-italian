@@ -22,9 +22,20 @@ export interface ReviewMeter {
     delta: number;
 }
 
-interface Props {
-    /** What the learner wrote. */
+/** One learner line in a multi-turn review (e.g. a conversation). */
+export interface ReviewTurn {
+    /** What the other speaker said just before, shown small for context. */
+    context?: string;
     learnerText: string;
+    marks: ReviewMark[];
+    corrected?: string;
+}
+
+interface Props {
+    /** What the learner wrote (single-answer exercises). */
+    learnerText?: string;
+    /** Several learner lines, each with its own marks (replaces learnerText). */
+    turns?: ReviewTurn[];
     /** The prompt they answered, shown small for context. */
     source?: string;
     /** Evaluation score, -1..1 (as returned by evaluateExercise). */
@@ -126,9 +137,26 @@ const formatDelta =(delta: number) => {
     return points > 0 ? `+${points}` : `${points}`;
 };
 
-export const ReviewExercise = ({ learnerText, source, score, marks, meters = [], feedback, corrected }: Props) => {
+/** The learner's text with marks applied, then the corrected version when there were marks. */
+const MarkedText = ({ text, marks, corrected }: { text: string; marks: ReviewMark[]; corrected?: string }) => (
+    <>
+        <Text style={styles.diff} accessibilityLabel={`You wrote: ${text}`}>
+            {placeMarks(text, marks).map((piece, index) => piece.kind === 'text' ? (
+                <Text key={index}>{piece.value}</Text>
+            ) : (
+                <MarkText key={index} mark={piece.mark} />
+            ))}
+        </Text>
+        {corrected && marks.length > 0 && (
+            <Text style={styles.corrected} accessibilityLabel={`Corrected: ${corrected}`}>
+                → {corrected}
+            </Text>
+        )}
+    </>
+);
+
+export const ReviewExercise = ({ learnerText, turns, source, score, marks, meters = [], feedback, corrected }: Props) => {
     const outOfTen = Math.round(((Math.max(-1, Math.min(1, score)) + 1) / 2) * 10);
-    const pieces = placeMarks(learnerText, marks);
 
     return (
         <View>
@@ -141,19 +169,16 @@ export const ReviewExercise = ({ learnerText, source, score, marks, meters = [],
 
             {source && <Text style={styles.source}>{source}</Text>}
 
-            <Text style={styles.diff} accessibilityLabel={`You wrote: ${learnerText}`}>
-                {pieces.map((piece, index) => piece.kind === 'text' ? (
-                    <Text key={index}>{piece.value}</Text>
-                ) : (
-                    <MarkText key={index} mark={piece.mark} />
-                ))}
-            </Text>
-
-            {corrected && marks.length > 0 && (
-                <Text style={styles.corrected} accessibilityLabel={`Corrected: ${corrected}`}>
-                    → {corrected}
-                </Text>
-            )}
+            {turns
+                ? turns.map((turn, index) => (
+                    <View key={index} style={index > 0 ? styles.turn : undefined}>
+                        {turn.context && <Text style={styles.source}>{turn.context}</Text>}
+                        <MarkedText text={turn.learnerText} marks={turn.marks} corrected={turn.corrected} />
+                    </View>
+                ))
+                : learnerText !== undefined && (
+                    <MarkedText text={learnerText} marks={marks} corrected={corrected} />
+                )}
 
             {marks.length === 0 && (
                 <Note style={styles.gap}><Strong>Perfetto.</Strong> Nothing to correct.</Note>
@@ -237,6 +262,9 @@ const styles = StyleSheet.create({
     },
     gap: {
         marginTop: 16,
+    },
+    turn: {
+        marginTop: 6,
     },
     meters: {
         marginTop: 30,
