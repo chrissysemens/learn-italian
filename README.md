@@ -91,7 +91,13 @@ For local AI exercises, create `functions/.secret.local` with your OpenAI API ke
 OPENAI_API_KEY=your_openai_api_key
 ```
 
-Update the Functions emulator host in `src/config/firebase.ts` to your development machine's LAN IP address when testing on a physical device, or a host reachable from your simulator or browser.
+To use the emulator, set its host in `.env`. Use your development machine's LAN IP for a physical device, or any host your simulator or browser can reach:
+
+```env
+EXPO_PUBLIC_FUNCTIONS_EMULATOR_HOST=192.168.0.106
+```
+
+Leave it unset to call the deployed functions. Restart Metro with `npx expo start -c` after changing it. **Email sign-in only works against the deployed functions.** The emulator can't sign custom tokens without service account credentials.
 
 Start the Functions emulator in a separate terminal:
 
