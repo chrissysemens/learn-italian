@@ -53,6 +53,14 @@ const app = getApp();
 
 export const functions = getFunctions(app);
 
-if (process.env.NODE_ENV === 'development') {
-  connectFunctionsEmulator(functions, '192.168.0.106', 5001);
+/**
+ * Dev builds use the local Functions emulator only when its host is set,
+ * e.g. EXPO_PUBLIC_FUNCTIONS_EMULATOR_HOST=192.168.0.106 (your machine's LAN IP).
+ * Leave it unset to call the deployed functions. Email sign-in needs those,
+ * because the emulator can't sign custom tokens without service account credentials.
+ */
+const emulatorHost = process.env.EXPO_PUBLIC_FUNCTIONS_EMULATOR_HOST;
+
+if (process.env.NODE_ENV === 'development' && emulatorHost) {
+  connectFunctionsEmulator(functions, emulatorHost, 5001);
 }
