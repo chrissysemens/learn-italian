@@ -41,6 +41,11 @@ export const NameScreen = ({ onSave }: Props) => {
                     onChangeText={setName}
                     onSubmit={value => void save(value)}
                     placeholder="Mi chiamo…"
+                    label="NOME"
+                    multiline={false}
+                    minHeight={64}
+                    autoCapitalize="words"
+                    autoComplete="given-name"
                     editable={!busy}
                     autoFocus
                     accessibilityLabel="Your first name"

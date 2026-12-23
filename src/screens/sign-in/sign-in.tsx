@@ -5,6 +5,7 @@ import { Mark } from '../../components/brand/mark';
 import { KeyRow } from '../../components/instrument';
 import { reportError } from '../../services/monitoring/sentry';
 import { SignInCancelled, signInWithGoogle } from '../../services/auth/google';
+import { EmailSignInScreen } from './email';
 import { colours } from '../../theme/colours';
 import { typography } from '../../theme/typography';
 
@@ -12,6 +13,7 @@ import { typography } from '../../theme/typography';
 export const SignInScreen = () => {
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const [withEmail, setWithEmail] = useState(false);
 
     const google = async () => {
         setBusy(true);
@@ -29,6 +31,10 @@ export const SignInScreen = () => {
             setBusy(false);
         }
     };
+
+    if (withEmail) {
+        return <EmailSignInScreen onBack={() => setWithEmail(false)} />;
+    }
 
     return (
         <View style={styles.container}>
@@ -49,6 +55,16 @@ export const SignInScreen = () => {
                         onPress: () => void google(),
                         hot: true,
                         busy,
+                    }]}
+                />
+                <View style={styles.gap} />
+                <KeyRow
+                    keys={[{
+                        label: 'CONTINUE WITH EMAIL',
+                        glyph: '@',
+                        hint: 'Get a sign-in code by email',
+                        onPress: () => setWithEmail(true),
+                        disabled: busy,
                     }]}
                 />
             </View>
@@ -92,6 +108,9 @@ const styles = StyleSheet.create({
     },
     keys: {
         marginBottom: 14,
+    },
+    gap: {
+        height: 10,
     },
     small: {
         color: colours.muted,

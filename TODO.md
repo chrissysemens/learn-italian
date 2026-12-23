@@ -18,7 +18,8 @@ Populate competency-specific `errorRules` for the A1 curriculum.
 Current testing limitation:
 
 - Done: learners sign in with Firebase Auth (Google), and each learner is `learners/{uid}`.
-- Next: email OTP sign-in, a magic-link fallback, and Facebook/Apple if the app goes to iOS (Apple requires Sign in with Apple alongside other social logins).
+- Done: email OTP sign-in.
+- Next: a magic-link fallback, and Facebook/Apple if the app goes to iOS (Apple requires Sign in with Apple alongside other social logins).
 - Consider App Check (Play Integrity), so only the real app can call the functions.
 
 ## 2. Core learning surface
