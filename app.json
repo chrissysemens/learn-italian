@@ -42,7 +42,8 @@
           }
         }
       ],
-      "@sentry/react-native"
+      "@sentry/react-native",
+      "@react-native-google-signin/google-signin"
     ],
     "backgroundColor": "#151618"
   }

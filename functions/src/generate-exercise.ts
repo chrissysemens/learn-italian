@@ -17,6 +17,8 @@ import {
     openAiClientOptions,
     toHttpsError,
 } from './errors';
+import { requireUid } from './auth';
+import { assertWithinDailyLimit } from './usage/daily-limit';
 import { AI_MODEL } from './ai-model';
 import { recordUsage } from './usage/record-usage';
 import { getExerciseDefinition } from './exercises/registry';
@@ -31,6 +33,9 @@ export const generateExercise = onCall(
         timeoutSeconds: FUNCTION_TIMEOUT_SECONDS,
     },
     async request => {
+        const uid = requireUid(request);
+        await assertWithinDailyLimit(uid);
+
         try {
             console.log(
                 'GENERATE EXERCISE',
@@ -90,7 +95,7 @@ export const generateExercise = onCall(
                 await recordUsage(response.usage, {
                     stage: 'generate',
                     model: AI_MODEL,
-                    learnerId: request.data?.learnerId,
+                    learnerId: uid,
                     exerciseType: request.data?.type,
                     level: request.data?.level,
                     attempt: attempts,

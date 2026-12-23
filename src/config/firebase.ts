@@ -1,5 +1,10 @@
 import { getApp, getApps, initializeApp, type FirebaseApp } from 'firebase/app';
 import { getFirestore, type Firestore } from 'firebase/firestore';
+import { getAuth, initializeAuth, type Auth } from 'firebase/auth';
+// The React Native build of Auth (Metro picks it via the react-native export
+// condition); firebase/auth's own types omit getReactNativePersistence.
+import { getReactNativePersistence } from '@firebase/auth';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   connectFunctionsEmulator,
   getFunctions,
@@ -29,6 +34,20 @@ export const firebaseApp: FirebaseApp = getApps().length > 0
   : initializeApp(firebaseConfig);
 
 export const db: Firestore = getFirestore(firebaseApp);
+
+/** Signed-in state survives app restarts via AsyncStorage. */
+const createAuth = (): Auth => {
+  try {
+    return initializeAuth(firebaseApp, {
+      persistence: getReactNativePersistence(AsyncStorage),
+    });
+  } catch {
+    // Already initialised (e.g. after a fast refresh).
+    return getAuth(firebaseApp);
+  }
+};
+
+export const auth: Auth = createAuth();
 
 const app = getApp();
 
