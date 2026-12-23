@@ -27,6 +27,8 @@ export const conversationContentSchema = z.object({
         name: z.string(),
         /** E.g. "barista", "new colleague". */
         role: z.string(),
+        /** Matches the name, so the read-aloud voice fits (e.g. Luca → male). */
+        gender: z.enum(['female', 'male']),
     }),
     /** The partner's first line, in Italian. */
     opening: z.string(),

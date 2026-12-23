@@ -37,8 +37,8 @@ export const ConversationExercise = ({
     // Play each new partner line as it arrives; stop when leaving the exercise.
     const last = turns[turns.length - 1];
     useEffect(() => {
-        if (last?.speaker === 'partner') void speaker.speak(last.text);
-    }, [turns.length, last?.speaker, last?.text]);
+        if (last?.speaker === 'partner') void speaker.speak(last.text, { gender: content.partner.gender });
+    }, [turns.length, last?.speaker, last?.text, content.partner.gender]);
     useEffect(() => () => void speaker.stop(), []);
 
     const partnerLabel = content.partner.name.toUpperCase();
@@ -61,7 +61,7 @@ export const ConversationExercise = ({
                         style={styles.line}
                         onPress={() => {
                             setGlossShown(shown => (shown === index ? null : index));
-                            void speaker.speak(turn.text);
+                            void speaker.speak(turn.text, { gender: content.partner.gender });
                         }}
                         accessibilityRole="button"
                         accessibilityHint="Plays the line again and shows its English meaning"

@@ -19,7 +19,8 @@ export const conversationExercisePrompt = `
     - instruction: A short English instruction, e.g. "Chat with Giulia at the bar."
     - scenario: One or two English sentences setting the scene.
     - goal: What the learner should achieve, in English.
-    - partner: { name, role } (role in English, e.g. "barista").
+    - partner: { name, role, gender } (role in English, e.g. "barista";
+      gender "female" or "male", matching the name, e.g. Luca → male).
     - opening: The partner's first line, in Italian.
     - openingGloss: Its English meaning.
     `;
