@@ -43,3 +43,7 @@ yarn-error.*
 apk
 
 .env
+
+
+firebase-debug.log
+firebase-debug.*.log
