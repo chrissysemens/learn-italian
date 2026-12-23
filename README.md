@@ -58,7 +58,7 @@ The Firebase configuration is read by `src/config/firebase.ts`.
 
 ### Sign-in
 
-Learners sign in with **Google**; email OTP is planned. On first sign-in, the app creates `learners/{uid}` at A1, taking the name from the Google account. Learners without a name are asked "Come ti chiami?" once.
+Learners sign in with **Google** or an **email code** (6-digit OTP). On first sign-in, the app creates `learners/{uid}` at A1, taking the name from the Google account. Learners without a name are asked "Come ti chiami?" once.
 
 One-time setup:
 
@@ -71,6 +71,13 @@ One-time setup:
 
    Google sign-in fails with `DEVELOPER_ERROR` for any build whose SHA-1 isn't registered.
 4. Native rebuild, because Google Sign-In is a native module.
+
+Email codes (`functions/src/email-otp.ts`) are sent with [Resend](https://resend.com):
+
+1. Create a Resend API key with **Sending access**, then run `firebase functions:secrets:set RESEND_API_KEY`.
+2. **Sender:** `EMAIL_FROM` defaults to Resend's test sender, `Percoso <onboarding@resend.dev>`, which only delivers to the Resend account owner's address. For real users, verify a domain in Resend and set `EMAIL_FROM` (e.g. `Percoso <ciao@yourdomain>`) in `functions/.env`.
+3. **Custom tokens:** the functions' runtime service account (`<project-number>-compute@developer.gserviceaccount.com`) needs the **Service Account Token Creator** role. The **IAM Service Account Credentials API** must also be enabled.
+4. **Limits:** 5 codes per address per hour, 300 per day overall, 5 wrong tries per code, and codes expire after 10 minutes. Codes are stored hashed in the server-only `emailOtp` collection, keyed by the email's hash.
 
 Access is enforced server-side:
 - **Firestore rules:** each user reads and writes only `learners/{their uid}/**`. Everything else is server-only.
@@ -101,8 +108,9 @@ The backend exports three callable functions from `functions/src/index.ts`:
 - `generateExercise`: generates an exercise of any registered type (`functions/src/exercises`).
 - `evaluateExercise`: marks a submitted answer and returns structured feedback.
 - `converseTurn`: writes the conversation partner's next line in Dialogo.
+- `requestEmailCode` / `verifyEmailCode`: email OTP sign-in. These are the only functions that don't require a signed-in user.
 
-All three require a signed-in user and count towards the per-user daily limit.
+The three AI functions require a signed-in user and count towards the per-user daily limit.
 
 Prompts live in `functions/src/prompts`; shared types and response schemas live in `shared`.
 
@@ -256,6 +264,8 @@ learners/{uid}/competencyProgress/{competencyId}
 learners/{uid}/errors/{competencyId}__{errorType}
 aiUsage/{autoId}
 usageDaily/{uid}_{yyyy-mm-dd}
+emailOtp/{sha256(email)}
+emailOtpDaily/{yyyy-mm-dd}
 ```
 
 `aiUsage` is written only by the Cloud Functions, one document per OpenAI call. Each document holds `stage`, `model`, `exerciseType`, `learnerId`, token counts and `estimatedCostUsd`. Clients can't read it, because the rules only open `learners/`. Set model prices in `functions/src/usage/pricing.ts` to get cost estimates.

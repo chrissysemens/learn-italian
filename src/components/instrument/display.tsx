@@ -1,5 +1,6 @@
 import { forwardRef } from 'react';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
+import type { TextInputProps } from 'react-native';
 import type { StyleProp, ViewStyle } from 'react-native';
 
 import { colours } from '../../theme/colours';
@@ -18,6 +19,10 @@ interface Props {
     minHeight?: number;
     editable?: boolean;
     autoFocus?: boolean;
+    /** For non-prose input, e.g. an email address or a numeric code. */
+    keyboardType?: TextInputProps['keyboardType'];
+    autoCapitalize?: TextInputProps['autoCapitalize'];
+    autoComplete?: TextInputProps['autoComplete'];
     accessibilityLabel: string;
     style?: StyleProp<ViewStyle>;
 }
@@ -36,6 +41,9 @@ export const Display = forwardRef<TextInput, Props>(({
     minHeight = 96,
     editable = true,
     autoFocus = false,
+    keyboardType,
+    autoCapitalize = 'sentences',
+    autoComplete,
     accessibilityLabel,
     style,
 }, ref) => (
@@ -58,7 +66,9 @@ export const Display = forwardRef<TextInput, Props>(({
             returnKeyType="done"
             enablesReturnKeyAutomatically
             autoCorrect={false}
-            autoCapitalize="sentences"
+            autoCapitalize={autoCapitalize}
+            keyboardType={keyboardType}
+            autoComplete={autoComplete}
             editable={editable}
             autoFocus={autoFocus}
             textAlignVertical="top"
