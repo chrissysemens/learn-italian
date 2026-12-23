@@ -16,6 +16,8 @@ import {
   openAiClientOptions,
   toHttpsError,
 } from './errors';
+import { AI_MODEL } from './ai-model';
+import { recordUsage } from './usage/record-usage';
 import { getExerciseDefinition } from './exercises/registry';
 
 const openAiApiKey =
@@ -49,7 +51,7 @@ export const evaluateExercise = onCall(
       }
 
       const response = await openai.responses.parse({
-        model: 'gpt-6-luna',
+        model: AI_MODEL,
         instructions: definition.evaluation.prompt,
         input: JSON.stringify(request.data),
         text: {
@@ -58,6 +60,13 @@ export const evaluateExercise = onCall(
             definition.evaluation.schemaName,
           ),
         },
+      });
+
+      await recordUsage(response.usage, {
+        stage: 'evaluate',
+        model: AI_MODEL,
+        learnerId: request.data?.learnerId,
+        exerciseType: request.data?.exercise?.type,
       });
 
       const evaluation: unknown = response.output_parsed;

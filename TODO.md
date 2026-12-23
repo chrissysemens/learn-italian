@@ -167,6 +167,7 @@ V1 heuristic:
 - Add server-side usage enforcement before commercial launch; do not trust client-side counters.
 - Consider separate internal abuse and cost controls for Teach Me, evaluation, and other model operations without exposing API-call accounting to the learner.
 - Determine final allowances and paid pricing from measured real-world model usage and costs during testing.
+- Measurement is in place: every OpenAI call writes an `aiUsage` document (server-only) with the stage, exercise type, learner, and token counts, plus an estimated cost once `functions/src/usage/pricing.ts` is filled in. `learnerId` is self-reported by the app until Firebase Auth exists.
 
 # Should Have
 

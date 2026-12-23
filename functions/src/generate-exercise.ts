@@ -17,6 +17,8 @@ import {
     openAiClientOptions,
     toHttpsError,
 } from './errors';
+import { AI_MODEL } from './ai-model';
+import { recordUsage } from './usage/record-usage';
 import { getExerciseDefinition } from './exercises/registry';
 import { exerciseGenerationPrompt } from './prompts/exercise-generation';
 
@@ -63,9 +65,11 @@ export const generateExercise = onCall(
                     '- Prefer one or two short sentences. Never exceed the limit.',
                 ].join('\n');
 
+            let attempts = 0;
             const generate = async (extra: string[] = []) => {
+                attempts += 1;
                 const response = await openai.responses.parse({
-                    model: 'gpt-6-luna',
+                    model: AI_MODEL,
 
                     instructions: [
                         exerciseGenerationPrompt,
@@ -82,6 +86,14 @@ export const generateExercise = onCall(
                             generation.schemaName,
                         ),
                     },
+                });
+                await recordUsage(response.usage, {
+                    stage: 'generate',
+                    model: AI_MODEL,
+                    learnerId: request.data?.learnerId,
+                    exerciseType: request.data?.type,
+                    level: request.data?.level,
+                    attempt: attempts,
                 });
                 return response.output_parsed as unknown;
             };

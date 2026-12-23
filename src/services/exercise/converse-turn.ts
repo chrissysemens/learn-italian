@@ -7,6 +7,7 @@ import {
     type ConversationTurn,
 } from '@percoso/shared';
 
+import { env } from '../../config/env';
 import { functions } from '../../config/firebase';
 import type { Exercise } from '../../domain';
 import { CALLABLE_TIMEOUT_MS } from './function-error-message';
@@ -20,6 +21,7 @@ export const requestPartnerReply = async (
     const converseTurn = httpsCallable(functions, 'converseTurn', { timeout: CALLABLE_TIMEOUT_MS });
 
     const result = await converseTurn({
+        learnerId: env.learnerId,
         exercise: {
             level: exercise.level,
             competencyIds: exercise.competencyIds,
