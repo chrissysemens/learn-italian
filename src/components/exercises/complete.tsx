@@ -3,7 +3,6 @@ import {
   Animated,
   Easing,
   Keyboard,
-  ScrollView,
   StyleSheet,
   Text,
   TextInput,
@@ -104,12 +103,12 @@ export const CompleteExercise = ({
       </View>
 
       <Animated.View
-        style={{ opacity, flex: 1 }}
+        style={{ opacity }}
         pointerEvents={instructionComplete ? 'auto' : 'none'}
         accessibilityElementsHidden={!instructionComplete}
         importantForAccessibility={instructionComplete ? 'auto' : 'no-hide-descendants'}
       >
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.scrollContent}>
+      <View style={styles.scrollContent}>
       <Text style={styles.body}>
         {content.segments.map((segment, index) => {
           if (segment.type === 'text') {
@@ -156,7 +155,7 @@ export const CompleteExercise = ({
           );
         })}
       </Text>
-      </ScrollView>
+      </View>
       </Animated.View>
     </View>
   );

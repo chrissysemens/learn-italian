@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
-import { Animated, Easing, ScrollView, StyleSheet, View } from 'react-native';
+import { Animated, Easing, KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
 
 import type { ExerciseType } from '../../../types';
 import { colours } from '../../theme/colours';
@@ -48,8 +48,10 @@ export const InstrumentShell = ({
         return () => animation.stop();
     }, [focused, chrome]);
 
+    // Expo apps are edge-to-edge on Android, so the window no longer resizes for
+    // the keyboard: pad the shell instead, so the body can scroll above it.
     return (
-        <View style={styles.container}>
+        <KeyboardAvoidingView style={styles.container} behavior="padding">
             <Animated.View style={{ opacity: chrome }} pointerEvents={focused ? 'none' : 'auto'}>
                 <Readout level={level} status={status} onProgress={onProgress} onMenu={onMenu} />
                 {channel && (
@@ -73,7 +75,7 @@ export const InstrumentShell = ({
                     <KeyRow keys={keys} />
                 </View>
             )}
-        </View>
+        </KeyboardAvoidingView>
     );
 };
 
