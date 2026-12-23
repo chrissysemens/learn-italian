@@ -47,3 +47,6 @@ apk
 
 firebase-debug.log
 firebase-debug.*.log
+
+# Firebase functions emulator secrets
+.secret.local
