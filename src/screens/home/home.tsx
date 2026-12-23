@@ -19,6 +19,7 @@ import { selectTopic } from '../../services/learning/select-topic';
 import { learningService } from '../../services/learning/learning-service-instance';
 import { FirebaseExerciseEvaluator } from '../../services/exercise/firebase-exercise-evaluator';
 import { functionErrorMessage } from '../../services/exercise/function-error-message';
+import { reportError } from '../../services/monitoring/sentry';
 import { availableExerciseTypes, getExerciseModule } from '../../exercises/registry';
 import type { ReviewMeter } from '../../components/exercises/review';
 import { InstrumentShell } from '../../components/instrument';
@@ -119,6 +120,7 @@ export const HomeScreen = ({ learner }: Props) => {
         } catch (err) {
             exerciseOpacity.setValue(1);
             console.error('Exercise generation failed', err);
+            reportError(err, { stage: 'generate', level: learner.currentLevel });
             setError(functionErrorMessage(err, 'generate'));
         } finally {
             generationInProgress.current = false;
@@ -151,6 +153,7 @@ export const HomeScreen = ({ learner }: Props) => {
             }));
         } catch (err) {
             console.error('Recording progress failed', err);
+            reportError(err, { stage: 'record-progress', type: evaluated.type });
             return [];
         }
     };
@@ -172,6 +175,7 @@ export const HomeScreen = ({ learner }: Props) => {
             setAnswer(await module.step.run(current, content, exercise));
         } catch (err) {
             console.error('STEP FAILED', err);
+            reportError(err, { stage: 'step', type: exercise.type });
             setError(functionErrorMessage(err, 'converse'));
         } finally {
             submissionInProgress.current = false;
@@ -210,6 +214,7 @@ export const HomeScreen = ({ learner }: Props) => {
             setResult(evaluation);
         } catch (err) {
             console.error('EVALUATION FAILED', err);
+            reportError(err, { stage: 'evaluate', type: exercise.type });
             setError(functionErrorMessage(err, 'evaluate'));
         } finally {
             submissionInProgress.current = false;

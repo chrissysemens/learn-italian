@@ -50,6 +50,8 @@ EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET=your-project.firebasestorage.app
 EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=your_sender_id
 EXPO_PUBLIC_FIREBASE_APP_ID=your_app_id
 EXPO_PUBLIC_LEARNER_ID=your_firestore_learner_document_id
+# Optional: crash/error reporting (Sentry). Leave unset to disable.
+EXPO_PUBLIC_SENTRY_DSN=
 ```
 
 The Firebase configuration is read by `src/config/firebase.ts`. The app expects a learner document at:
@@ -163,6 +165,19 @@ EXPO_PUBLIC_UI_GALLERY=true npm start
 
 SKIP and ENTER step through the pages, and the meter icon opens the progress
 mixer. Sample content lives in `src/data/mock/ui-samples.ts`.
+
+### Error reporting (Sentry)
+
+Sentry is optional and stays off unless `EXPO_PUBLIC_SENTRY_DSN` is set. It sends no default PII and no session replay.
+
+- **Local / dev builds:** put the DSN in `.env`. Source maps aren't uploaded in debug builds.
+- **Release / EAS builds:** set `EXPO_PUBLIC_SENTRY_DSN` as an EAS environment variable. For readable stack traces, also set:
+  - `SENTRY_AUTH_TOKEN` (sensitive);
+  - `SENTRY_ORG`;
+  - `SENTRY_PROJECT`;
+  - `SENTRY_URL=https://de.sentry.io/` (the EU region).
+
+  Until those are set, add `SENTRY_DISABLE_AUTO_UPLOAD=true`, so the build skips the source map upload instead of failing.
 
 ## Validation
 
