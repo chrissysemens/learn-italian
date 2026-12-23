@@ -21,6 +21,11 @@ const emailFrom = defineString('EMAIL_FROM', {
     default: 'Percoso <onboarding@resend.dev>',
 });
 
+/** Where replies go (the sender may be a no-reply style address). */
+const emailReplyTo = defineString('EMAIL_REPLY_TO', {
+    default: 'hello@percoso.com',
+});
+
 const CODE_TTL_MS = 10 * 60 * 1000;
 const MAX_VERIFY_ATTEMPTS = 5;
 /** Per email address. */
@@ -52,6 +57,7 @@ const sendEmail = async (to: string, code: string) => {
         body: JSON.stringify({
             from: emailFrom.value(),
             to: [to],
+            reply_to: emailReplyTo.value(),
             subject: `${code} è il tuo codice Percoso`,
             text: [
                 `Ciao!`,
