@@ -222,6 +222,9 @@ The current data model uses:
 learners/{learnerId}
 learners/{learnerId}/competencyProgress/{competencyId}
 learners/{learnerId}/errors/{competencyId}__{errorType}
+aiUsage/{autoId}
 ```
+
+`aiUsage` is written only by the Cloud Functions, one document per OpenAI call. Each document holds `stage`, `model`, `exerciseType`, `learnerId`, token counts and `estimatedCostUsd`. Clients can't read it, because the rules only open `learners/`. Set model prices in `functions/src/usage/pricing.ts` to get cost estimates.
 
 Use Firebase Authentication and Firestore Security Rules before using the app with production data.

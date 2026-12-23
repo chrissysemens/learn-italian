@@ -1,5 +1,6 @@
 import { httpsCallable } from 'firebase/functions';
 
+import { env } from '../../config/env';
 import { functions } from '../../config/firebase';
 import type { Exercise } from '../../domain';
 import type { AnyExerciseModule } from '../../exercises/exercise-module';
@@ -24,6 +25,7 @@ export class FirebaseExerciseEvaluator {
     );
 
     const result = await evaluateExercise({
+      learnerId: env.learnerId,
       exercise: {
         id: exercise.id,
         type: exercise.type,

@@ -19,6 +19,8 @@ import {
     openAiClientOptions,
     toHttpsError,
 } from './errors';
+import { AI_MODEL } from './ai-model';
+import { recordUsage } from './usage/record-usage';
 import { conversationTurnPrompt } from './prompts/conversation-turn';
 
 const openAiApiKey =
@@ -64,12 +66,20 @@ export const converseTurn = onCall(
             });
 
             const response = await openai.responses.parse({
-                model: 'gpt-6-luna',
+                model: AI_MODEL,
                 instructions: conversationTurnPrompt,
                 input: JSON.stringify({ exercise, turns, learnerTurns }),
                 text: {
                     format: zodTextFormat(conversationReplySchema, 'conversation_reply'),
                 },
+            });
+
+            await recordUsage(response.usage, {
+                stage: 'converse',
+                model: AI_MODEL,
+                learnerId: request.data?.learnerId,
+                exerciseType: 'conversation',
+                level: exercise.level,
             });
 
             const reply = response.output_parsed;
