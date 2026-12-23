@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { colours } from '../../theme/colours';
 import { typography } from '../../theme/typography';
@@ -12,6 +12,11 @@ export interface KeyProps {
     onPress: () => void;
     hot?: boolean;
     disabled?: boolean;
+    /**
+     * A request is in flight: the key stays bright (not greyed out), can't be
+     * pressed, and shows a small spinner in place of its glyph.
+     */
+    busy?: boolean;
     /** Relative width inside a KeyRow. */
     span?: number;
 }
@@ -20,7 +25,7 @@ export interface KeyProps {
  * A hardware-style key. Tap performs the action; long press only reveals what
  * the key does, without acting (see TODO "Icon interactions").
  */
-export const Key = ({ label, glyph, hint, onPress, hot = false, disabled = false, span = 1 }: KeyProps) => {
+export const Key = ({ label, glyph, hint, onPress, hot = false, disabled = false, busy = false, span = 1 }: KeyProps) => {
     const [revealed, setRevealed] = useState(false);
     const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -39,8 +44,8 @@ export const Key = ({ label, glyph, hint, onPress, hot = false, disabled = false
             accessibilityRole="button"
             accessibilityLabel={label}
             accessibilityHint={hint}
-            accessibilityState={{ disabled }}
-            disabled={disabled}
+            accessibilityState={{ disabled: disabled || busy, busy }}
+            disabled={disabled || busy}
             onPress={onPress}
             onLongPress={reveal}
             delayLongPress={350}
@@ -49,14 +54,23 @@ export const Key = ({ label, glyph, hint, onPress, hot = false, disabled = false
                 { flex: span },
                 hot && styles.hot,
                 pressed && (hot ? styles.hotPressed : styles.pressed),
-                disabled && styles.disabled,
+                disabled && !busy && styles.disabled,
             ]}
         >
             <Text style={[styles.label, hot && styles.hotText]} numberOfLines={revealed ? 2 : 1}>
                 {revealed ? hint.toUpperCase() : label}
             </Text>
             <View style={styles.glyphRow}>
-                <Text style={[styles.glyph, hot && styles.hotText]}>{glyph}</Text>
+                {busy ? (
+                    <ActivityIndicator
+                        size="small"
+                        color={hot ? colours.signalInk : colours.muted}
+                        style={styles.spinner}
+                        accessibilityLabel="Working"
+                    />
+                ) : (
+                    <Text style={[styles.glyph, hot && styles.hotText]}>{glyph}</Text>
+                )}
             </View>
         </Pressable>
     );
@@ -116,6 +130,10 @@ const styles = StyleSheet.create({
         color: colours.muted,
         fontFamily: typography.mono,
         fontSize: 13,
+    },
+    spinner: {
+        transform: [{ scale: 0.8 }],
+        height: 16,
     },
     hotText: {
         color: colours.signalInk,

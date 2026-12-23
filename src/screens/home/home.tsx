@@ -273,9 +273,9 @@ export const HomeScreen = ({ learner }: Props) => {
 
     const keys: KeyProps[] = [];
     if (error && !exercise) {
-        keys.push({ label: 'RETRY', glyph: '↺', hint: 'Try generating again', onPress: () => void generateExercise(), hot: true, disabled: generating });
+        keys.push({ label: 'RETRY', glyph: '↺', hint: 'Try generating again', onPress: () => void generateExercise(), hot: true, busy: generating });
     } else if (reviewing) {
-        keys.push({ label: 'NEXT', glyph: '→', hint: 'Next exercise', onPress: () => void nextExercise(), hot: true, disabled: generating || transitioning });
+        keys.push({ label: 'NEXT', glyph: '→', hint: 'Next exercise', onPress: () => void nextExercise(), hot: true, busy: generating || transitioning });
     } else if (module && content !== null) {
         keys.push({ label: 'SKIP', glyph: '↷', hint: 'Skip this exercise', onPress: () => void skip(), disabled: generating || transitioning || submitting || stepping });
         const ready = module.isAnswerReady(answer, content);
@@ -286,7 +286,8 @@ export const HomeScreen = ({ learner }: Props) => {
                 hint: 'Send',
                 onPress: () => void runStep(answer),
                 hot: true,
-                disabled: stepping || transitioning || !module.step.isReady(answer, content),
+                busy: stepping,
+                disabled: transitioning || !module.step.isReady(answer, content),
                 span: 2,
             });
         } else {
@@ -296,7 +297,8 @@ export const HomeScreen = ({ learner }: Props) => {
                 hint: 'Submit your answer',
                 onPress: () => void submit(answer),
                 hot: true,
-                disabled: submitting || transitioning || !ready,
+                busy: submitting,
+                disabled: transitioning || !ready,
                 span: 2,
             });
         }
