@@ -14,7 +14,7 @@ Check every feature against this. No timers, streak pressure, or rewards for spe
 
 Shown once, on first sign-in. It can be opened again from the menu. Draft copy:
 
-> **Benvenuto, {name}.**
+> **Ciao, {name}.**
 >
 > This isn't a quiz, and there's no clock.
 >
@@ -26,7 +26,7 @@ Shown once, on first sign-in. It can be opened again from the menu. Draft copy:
 >
 > **[ INIZIAMO ]**
 
-"Benvenuto" is the masculine form. We don't ask for gender, so consider "Ciao, {name}." instead.
+"Ciao" rather than "Benvenuto": it's more informal, and it doesn't assume the learner's gender.
 
 ## The day
 
@@ -75,7 +75,7 @@ Simulated with the app's current mastery and selection rules, 32 A1 skills and 1
 | 85% | 113 | 63 |
 | 75% | 195 | 95 |
 
-These are medians of 25 runs, and only a rough guide: real evaluations give partial scores. Two to four months for a typical learner fits the principle.
+These are medians of 25 runs, and only a rough guide: real evaluations give partial scores. At 85% right, that's two to four months **practising every day and using all 12 exercises**. It's about three to five months at 5 days a week, and five to nine months at 3 days a week.
 
 If real use turns out slower, change how skills are chosen first. Exercises are currently picked almost evenly, so finished skills keep coming up. Favouring bars below 80 cut the 85% case from 113 days to 84.
 
