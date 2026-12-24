@@ -8,6 +8,8 @@ How a learner moves through Percoso: the day, getting help, moving up a level an
 
 Percoso is slow on purpose. Learners will get stuck, and that's where the learning happens. When they don't know something, they should stop, find out, and try to remember it before moving on. A few exercises done slowly beat fifty done fast.
 
+**A companion, not a course.** Percoso is for English speakers who are already learning Italian, like the exercise book that goes with a course. It gives them practice, feedback and explanations. It doesn't promise to teach the language from nothing, and the welcome card, website and store listing should say so.
+
 Check every feature against this. No timers, streak pressure, or rewards for speed.
 
 ## Welcome card
