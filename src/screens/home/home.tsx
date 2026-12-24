@@ -19,6 +19,7 @@ import { selectExerciseType } from '../../services/learning/select-exercise-type
 import { selectTopic } from '../../services/learning/select-topic';
 import { learningService } from '../../services/learning/learning-service-instance';
 import { FirebaseExerciseEvaluator } from '../../services/exercise/firebase-exercise-evaluator';
+import { loadExercise, saveExercise } from '../../services/exercise/saved-exercise';
 import { functionErrorMessage } from '../../services/exercise/function-error-message';
 import { lessonService } from '../../services/lesson/lesson-service-instance';
 import { reportError } from '../../services/monitoring/sentry';
@@ -150,9 +151,34 @@ export const HomeScreen = ({ learner, onSignOut }: Props) => {
         }
     }, [learner.id, learner.currentLevel, exerciseOpacity]);
 
+    // Pick up the unfinished exercise from last time, or start a new one.
     useEffect(() => {
-        void generateExercise();
-    }, [generateExercise]);
+        let active = true;
+        void loadExercise(learner.id, learner.currentLevel).then(saved => {
+            if (!active) return;
+            if (!saved) {
+                void generateExercise();
+                return;
+            }
+            currentExerciseId.current = saved.exercise.id;
+            setAnswer(saved.answer);
+            setResult(saved.result);
+            setMeters(saved.meters);
+            setLesson(saved.lesson);
+            setAssisted(saved.assisted);
+            setExerciseRevision(revision => revision + 1);
+            setExercise(saved.exercise);
+        });
+        return () => { active = false; };
+    }, [learner.id, learner.currentLevel, generateExercise]);
+
+    useEffect(() => {
+        if (!exercise) return;
+        saveExercise(learner.id, { exercise, answer, result, meters, lesson, assisted }).catch(err => {
+            console.error('Saving exercise failed', err);
+            reportError(err, { stage: 'save-exercise', type: exercise.type });
+        });
+    }, [learner.id, exercise, answer, result, meters, lesson, assisted]);
 
     // Assisted from the moment a lesson is actually on screen.
     useEffect(() => {
