@@ -1,4 +1,4 @@
-import type { PlacedWord, WordSearchPuzzle, WordSearchWord } from '../../domain/word-search';
+import type { PlacedWord, WordSearchPuzzle, WordSearchWord } from './types';
 
 export const GRID_SIZE = 10;
 export const WORDS_PER_PUZZLE = 5;

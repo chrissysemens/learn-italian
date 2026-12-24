@@ -1,14 +1,15 @@
 import { useEffect, useState } from 'react';
 import { Keyboard } from 'react-native';
 
-import type { PlacedWord, WordSearchPuzzle } from '../../domain';
+import { isMeaningCorrect, matchSelection } from '@percoso/shared';
+import type { PlacedWord, WordSearchPuzzle } from '@percoso/shared';
+
 import { Cue, InstrumentShell, Prompt } from '../../components/instrument';
 import type { KeyProps } from '../../components/instrument';
 import { LetterGrid } from '../../components/word-search/letter-grid';
 import { WordMeaning } from '../../components/word-search/word-meaning';
 import type { MeaningStage } from '../../components/word-search/word-meaning';
 import { WordSlots } from '../../components/word-search/word-slots';
-import { isMeaningCorrect, matchSelection } from '../../services/word-search/check-word-search';
 
 /** Long enough to see the finished word light up before the screen changes. */
 const REVEAL_MS = 550;

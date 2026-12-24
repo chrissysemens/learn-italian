@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 
-import type { PlacedWord } from '../../domain';
+import type { PlacedWord } from '@percoso/shared';
 import { colours } from '../../theme/colours';
 import { typography } from '../../theme/typography';
 

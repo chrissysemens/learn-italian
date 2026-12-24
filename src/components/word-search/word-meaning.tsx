@@ -1,4 +1,4 @@
-import type { PlacedWord } from '../../domain';
+import type { PlacedWord } from '@percoso/shared';
 import { Cue, Display, Listen, Note, Prompt, Strong } from '../instrument';
 
 /** asking → right, or wrong (try again) → shown. */

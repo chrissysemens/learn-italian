@@ -1,7 +1,7 @@
 import { memo, useCallback, useRef } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import type { WordSearchPuzzle } from '../../domain';
+import type { WordSearchPuzzle } from '@percoso/shared';
 import { colours } from '../../theme/colours';
 import { typography } from '../../theme/typography';
 

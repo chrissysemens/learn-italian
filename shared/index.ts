@@ -106,3 +106,22 @@ export {
 export type {
     TranslationLevel,
 } from './limits';
+
+// Word search
+export {
+    buildWordSearch,
+    GRID_SIZE,
+    pickWords,
+    WORDS_PER_PUZZLE,
+} from './word-search/build-word-search';
+
+export {
+    isMeaningCorrect,
+    matchSelection,
+} from './word-search/check-word-search';
+
+export type {
+    PlacedWord,
+    WordSearchPuzzle,
+    WordSearchWord,
+} from './word-search/types';
