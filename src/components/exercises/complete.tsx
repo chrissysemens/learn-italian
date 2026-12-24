@@ -23,28 +23,35 @@ interface Props {
     CompleteExerciseContent,
     'instruction' | 'segments'
   >;
+  /** Held by the screen, so typed answers survive opening the menu or mixer. */
+  answers: CompleteAnswers;
   onChange: (answers: CompleteAnswers) => void;
   onSubmit: (answers: CompleteAnswers) => void;
 }
 
 export const CompleteExercise = ({
   content,
+  answers,
   onChange,
   onSubmit,
 }: Props) => {
-  const [answers, setAnswers] =
-    useState<CompleteAnswers>({});
   const opacity = useRef(new Animated.Value(0)).current;
   const inputs = useRef<Record<string, TextInput | null>>({});
   const firstBlankId = content.segments.find(segment => segment.type !== 'text')?.id;
+  // Coming back to a started exercise: skip the typed-out intro.
+  const resumed = useRef(Object.values(answers).some(value => value.length > 0)).current;
   const [instructionLength, setInstructionLength] = useState(0);
   const instructionCharacters = Array.from(content.instruction);
   const instructionComplete = instructionLength >= instructionCharacters.length;
 
   useEffect(() => {
+    const characterCount = Array.from(content.instruction).length;
+    if (resumed) {
+      setInstructionLength(characterCount);
+      return;
+    }
     setInstructionLength(0);
     opacity.setValue(0);
-    const characterCount = Array.from(content.instruction).length;
     let revealed = 0;
     const timer = setInterval(() => {
       revealed += 1;
@@ -53,7 +60,7 @@ export const CompleteExercise = ({
     }, 30);
 
     return () => clearInterval(timer);
-  }, [content.instruction, opacity]);
+  }, [content.instruction, opacity, resumed]);
 
   useEffect(() => {
     if (!instructionComplete) return;
@@ -84,7 +91,6 @@ export const CompleteExercise = ({
       [id]: value,
     };
 
-    setAnswers(updated);
     onChange(updated);
   };
 
@@ -137,7 +143,6 @@ export const CompleteExercise = ({
               enablesReturnKeyAutomatically={false}
               onSubmitEditing={event => {
                 const updated = { ...answers, [segment.id]: event.nativeEvent.text };
-                setAnswers(updated);
                 onChange(updated);
                 const blanks = content.segments.filter(item => item.type !== 'text');
                 const missing = blanks.find(blank => !updated[blank.id]?.trim());
