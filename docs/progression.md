@@ -83,9 +83,10 @@ If real use turns out slower, change how skills are chosen first. Exercises are 
 
 ## Moving back
 
-**Offer, never force.** Struggling a little is part of learning, so this should be rare. It's the reverse of moving up: when **every bar is under 20 for 5 practice days in a row**, ask whether they'd like to go over the previous level again.
+**Offer, never force.** Struggling a little is part of learning, so this should be rare. It's the reverse of moving up: when **every bar is under 10 for 5 practice days in a row**, ask whether they'd like to go over the previous level again.
 
-- **Only skills tried at least 5 times count, and there must be at least 5 of them.** New bars start at 0 and take several right answers to reach 20. Counting every bar that's been touched would offer a move back to 12% of learners who get 85% right, and 39% of those who get 70%. With this guard it's about 0% and 1%, against about 40% of those who get half right and 98% of those who get 30% (simulated over 40 days at 12 exercises a day).
+- **Only skills tried at least 5 times count, and there must be at least 5 of them.** New bars start at 0, so without this, learners who are doing fine would be offered a move back in their first week.
+- Simulated over 40 days at 12 exercises a day, it's offered to nobody who gets 60% or more right, about 1% of those who get half right, 2% at 40% and 21% at 30%. Under 20 would have offered it to about 40% of those who get half right, which was too often.
 - After "no thanks" or "not yet", don't ask again for 14 days.
 - Learners can switch level themselves at any time from the menu, including ahead. Bars for every level are kept.
 

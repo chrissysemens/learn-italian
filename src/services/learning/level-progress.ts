@@ -6,12 +6,12 @@ export const READY_MASTERY = 80;
 const DAYS_IN_A_ROW = 5;
 
 /**
- * Struggling is the reverse: every bar under 20. Bars start at 0 and take
- * several right answers to reach 20, so only skills tried enough times count,
+ * Struggling is the reverse: every bar under 10. Bars start at 0 and take
+ * several right answers to get there, so only skills tried enough times count,
  * and there must be a few of them. Otherwise anyone new to a level would look
  * like they were struggling.
  */
-const STRUGGLING_MASTERY = 20;
+const STRUGGLING_MASTERY = 10;
 const MIN_ATTEMPTS = 5;
 const MIN_SKILLS = 5;
 
