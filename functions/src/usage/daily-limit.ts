@@ -1,6 +1,7 @@
-import { getApps, initializeApp } from 'firebase-admin/app';
-import { FieldValue, getFirestore } from 'firebase-admin/firestore';
+import { FieldValue } from 'firebase-admin/firestore';
 import { HttpsError } from 'firebase-functions/v2/https';
+
+import { adminDb } from '../admin';
 
 /**
  * Max OpenAI calls per user per UTC day, across generate, evaluate and
@@ -9,16 +10,11 @@ import { HttpsError } from 'firebase-functions/v2/https';
  */
 export const DAILY_AI_CALL_LIMIT = 150;
 
-const db = () => {
-    if (getApps().length === 0) initializeApp();
-    return getFirestore();
-};
-
 const todayKey = () => new Date().toISOString().slice(0, 10);
 
 /** Server-only counter: usageDaily/{uid}_{yyyy-mm-dd}. */
 const counterRef = (uid: string) =>
-    db().collection('usageDaily').doc(`${uid}_${todayKey()}`);
+    adminDb().collection('usageDaily').doc(`${uid}_${todayKey()}`);
 
 /** Throws resource-exhausted once the user has reached today's limit. */
 export const assertWithinDailyLimit = async (uid: string): Promise<void> => {

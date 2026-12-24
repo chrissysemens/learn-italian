@@ -1,11 +1,11 @@
 import { createHash, randomInt, timingSafeEqual } from 'node:crypto';
 
-import { getApps, initializeApp } from 'firebase-admin/app';
-import { getAuth } from 'firebase-admin/auth';
-import { FieldValue, getFirestore, Timestamp } from 'firebase-admin/firestore';
+import { FieldValue, Timestamp } from 'firebase-admin/firestore';
 import { defineSecret, defineString } from 'firebase-functions/params';
 import { HttpsError, onCall } from 'firebase-functions/v2/https';
 import { z } from 'zod';
+
+import { adminAuth, adminDb } from './admin';
 
 /*
  * Email one-time-code sign-in:
@@ -33,19 +33,14 @@ const MAX_SENDS_PER_HOUR = 5;
 /** Across all addresses: protects the email quota from abuse. */
 const MAX_SENDS_PER_DAY = 300;
 
-const db = () => {
-    if (getApps().length === 0) initializeApp();
-    return getFirestore();
-};
-
 const emailSchema = z.string().trim().toLowerCase().email().max(254);
 const codeSchema = z.string().trim().regex(/^\d{6}$/);
 
 const hash = (value: string) => createHash('sha256').update(value).digest('hex');
 
 /** Server-only: emailOtp/{sha256(email)}. The email itself isn't stored. */
-const otpRef = (email: string) => db().collection('emailOtp').doc(hash(email));
-const dailyRef = () => db().collection('emailOtpDaily').doc(new Date().toISOString().slice(0, 10));
+const otpRef = (email: string) => adminDb().collection('emailOtp').doc(hash(email));
+const dailyRef = () => adminDb().collection('emailOtpDaily').doc(new Date().toISOString().slice(0, 10));
 
 const sendEmail = async (to: string, code: string) => {
     const response = await fetch('https://api.resend.com/emails', {
@@ -147,7 +142,7 @@ export const verifyEmailCode = onCall(async request => {
     // One use only.
     await ref.update({ codeHash: FieldValue.delete(), attempts: 0 });
 
-    const auth = getAuth();
+    const auth = adminAuth();
     const user = await auth.getUserByEmail(email.data).catch(async error => {
         if ((error as { code?: string }).code !== 'auth/user-not-found') throw error;
         return auth.createUser({ email: email.data, emailVerified: true });

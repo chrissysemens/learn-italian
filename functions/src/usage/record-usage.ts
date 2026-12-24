@@ -1,6 +1,6 @@
-import { getApps, initializeApp } from 'firebase-admin/app';
-import { FieldValue, getFirestore } from 'firebase-admin/firestore';
+import { FieldValue } from 'firebase-admin/firestore';
 
+import { adminDb } from '../admin';
 import { countAiCall } from './daily-limit';
 import { modelPricing } from './pricing';
 
@@ -23,11 +23,6 @@ export interface UsageContext {
     /** E.g. 2 for the first length-limit retry. */
     attempt?: number;
 }
-
-const db = () => {
-    if (getApps().length === 0) initializeApp();
-    return getFirestore();
-};
 
 const asString = (value: unknown) =>
     typeof value === 'string' && value.length > 0 && value.length <= 128 ? value : null;
@@ -56,7 +51,7 @@ export const recordUsage = async (
             return;
         }
 
-        await db().collection('aiUsage').add({
+        await adminDb().collection('aiUsage').add({
             createdAt: FieldValue.serverTimestamp(),
             stage: context.stage,
             model: context.model,
