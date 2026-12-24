@@ -1,6 +1,7 @@
 export { ChannelStrip, CHANNELS } from './channel-strip';
 export { Display } from './display';
 export { InstrumentShell } from './instrument-shell';
+export type { InstrumentShellProps } from './instrument-shell';
 export { Key, KeyRow } from './key';
 export { Listen } from './listen';
 export type { KeyProps } from './key';

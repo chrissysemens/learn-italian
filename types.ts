@@ -17,6 +17,7 @@ export type ExerciseType =
   | 'respond'
   | 'describe'
   | 'conversation'
+  | 'word_search'
   | 'review';
 
 

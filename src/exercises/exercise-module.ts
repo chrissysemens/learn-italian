@@ -2,6 +2,7 @@ import type { ComponentType } from 'react';
 import type { ZodType } from 'zod';
 
 import type { ExerciseType } from '../../types';
+import type { InstrumentShellProps } from '../components/instrument';
 import type { ReviewMeter } from '../components/exercises/review';
 import type { Evaluation, Exercise } from '../domain';
 
@@ -13,6 +14,21 @@ export interface ExerciseViewProps<Content, Answer> {
     onSubmit: (answer: Answer) => void;
     onFocusChange: (focused: boolean) => void;
     editable: boolean;
+}
+
+/** For types that need their own keys, so they draw the whole screen. */
+export interface ExerciseScreenProps<Content, Answer> {
+    content: Content;
+    answer: Answer;
+    onChange: (answer: Answer) => void;
+    onSkip: () => void;
+    /** Offered once isAnswerReady() is true. */
+    onNext: () => void;
+    /** The next exercise is on its way. */
+    busy: boolean;
+    error: string | null;
+    /** Level, daily count and top icons, to pass on to InstrumentShell. */
+    shell: Pick<InstrumentShellProps, 'level' | 'status' | 'onStatus' | 'onProgress' | 'onJournal' | 'onMenu'>;
 }
 
 export interface ReviewViewProps<Content, Answer, Result> {
@@ -58,6 +74,11 @@ export interface ExerciseModule<Content, Answer, Result> {
     answerPayload: (answer: Answer) => unknown;
     /** Maps the evaluation onto the learning model's domain Evaluation. */
     toEvaluation: (result: Result) => Evaluation;
+    /**
+     * Replaces View and Review for types checked in the app as the learner goes.
+     * They finish as soon as the answer is ready, without evaluateExercise.
+     */
+    Screen?: ComponentType<ExerciseScreenProps<Content, Answer>>;
     View: ComponentType<ExerciseViewProps<Content, Answer>>;
     Review: ComponentType<ReviewViewProps<Content, Answer, Result>>;
 }

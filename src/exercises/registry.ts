@@ -4,6 +4,7 @@ import { conversationExercise } from './conversation';
 import { respondExercise } from './respond';
 import type { AnyExerciseModule } from './exercise-module';
 import { translateEnItExercise, translateItEnExercise } from './translate';
+import { wordSearchExercise } from './word-search';
 
 /** Exercise types the app can run end to end. Keep in step with functions/src/exercises/registry.ts. */
 const modules: AnyExerciseModule[] = [
@@ -12,6 +13,7 @@ const modules: AnyExerciseModule[] = [
     translateItEnExercise,
     respondExercise,
     conversationExercise,
+    wordSearchExercise,
 ];
 
 const byType = new Map<ExerciseType, AnyExerciseModule>(

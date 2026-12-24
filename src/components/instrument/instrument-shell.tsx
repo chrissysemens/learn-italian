@@ -9,7 +9,7 @@ import { KeyRow } from './key';
 import type { KeyProps } from './key';
 import { Readout } from './readout';
 
-interface Props {
+export interface InstrumentShellProps {
     level?: string;
     status?: string;
     onStatus?: () => void;
@@ -38,7 +38,7 @@ export const InstrumentShell = ({
     onJournal,
     onMenu,
     children,
-}: Props) => {
+}: InstrumentShellProps) => {
     const chrome = useRef(new Animated.Value(1)).current;
 
     useEffect(() => {

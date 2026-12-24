@@ -7,6 +7,7 @@ import {
     Text,
 } from 'react-native';
 
+import type { ExerciseType } from '../../../types';
 import { Learner, Exercise, CompetencyProgress, DailyExercises, Lesson, NewLesson, todayKey } from '../../domain';
 import { getCompetencies, getTopics } from '../../curriculum/curriculum';
 import { FsCompetencyProgressRepo } from '../../data/firestore/fs-comptency-progress-repo';
@@ -23,7 +24,7 @@ import { selectTopic } from '../../services/learning/select-topic';
 import type { MasteryChange } from '../../services/learning/learning-service';
 import { learningService } from '../../services/learning/learning-service-instance';
 import { FirebaseExerciseEvaluator } from '../../services/exercise/firebase-exercise-evaluator';
-import { dailyLimitReached } from '../../services/exercise/daily-exercises';
+import { dailyLimitReached, wordSearchUnavailable } from '../../services/exercise/daily-exercises';
 import { loadExercise, saveExercise } from '../../services/exercise/saved-exercise';
 import { functionErrorMessage } from '../../services/exercise/function-error-message';
 import { lessonService } from '../../services/lesson/lesson-service-instance';
@@ -89,6 +90,8 @@ export const HomeScreen = ({ learner, onSignOut }: Props) => {
     const currentExerciseId = useRef<string | null>(null);
     const generationInProgress = useRef(false);
     const submissionInProgress = useRef(false);
+    /** The day the word search was given or refused, to stop asking for it. */
+    const wordSearchDay = useRef<string | null>(null);
     const exerciseOpacity = useRef(new Animated.Value(1)).current;
 
     const module = exercise ? getExerciseModule(exercise.type) : null;
@@ -132,9 +135,9 @@ export const HomeScreen = ({ learner, onSignOut }: Props) => {
                 ),
             );
 
-            const generated = await learningService.generateExercise(
+            const generate = (type: ExerciseType) => learningService.generateExercise(
                 learner.currentLevel,
-                selectExerciseType(review ? reviewTypesFor(review) : availableExerciseTypes),
+                type,
                 difficulty,
                 {
                     competencies: [competency],
@@ -150,6 +153,28 @@ export const HomeScreen = ({ learner, onSignOut }: Props) => {
                     } : {}),
                 },
             );
+
+            const otherTypes = availableExerciseTypes.filter(item => item !== 'word_search');
+            const type = selectExerciseType(
+                review ? reviewTypesFor(review)
+                    : wordSearchDay.current === todayKey() ? otherTypes
+                        : availableExerciseTypes,
+            );
+
+            let generated: Exercise;
+            try {
+                generated = await generate(type);
+            } catch (err) {
+                // The server gives each learner the day's word search only once.
+                if (type !== 'word_search' || dailyLimitReached(err)) throw err;
+                if (!wordSearchUnavailable(err)) {
+                    console.error('Word search failed', err);
+                    reportError(err, { stage: 'word-search', level: learner.currentLevel });
+                }
+                wordSearchDay.current = todayKey();
+                generated = await generate(selectExerciseType(otherTypes));
+            }
+            if (generated.type === 'word_search') wordSearchDay.current = todayKey();
 
             const generatedModule = getExerciseModule(generated.type);
             setAnswer(generatedModule.emptyAnswer(generatedModule.contentSchema.parse(generated.content)));
@@ -464,6 +489,45 @@ export const HomeScreen = ({ learner, onSignOut }: Props) => {
     const content = exercise && module ? module.contentSchema.parse(exercise.content) : null;
     const reviewing = result !== null;
 
+    const shell = {
+        level: learner.currentLevel,
+        status: daily ? dailyReadout(daily) : reviewing ? 'REVIEW' : undefined,
+        onStatus: daily ? () => setShowScore(true) : undefined,
+        onProgress: () => void openMixer(),
+        onJournal: () => setShowJournal(true),
+        onMenu: () => Alert.alert(
+            'Menu',
+            learner.email || undefined,
+            [
+                { text: 'Cancel', style: 'cancel' },
+                { text: 'About Percoso', onPress: () => setShowWelcome(true) },
+                { text: 'Sign out', style: 'destructive', onPress: onSignOut },
+            ],
+        ),
+    };
+
+    if (module?.Screen && content !== null) {
+        return (
+            <module.Screen
+                key={exerciseRevision}
+                content={content}
+                answer={answer}
+                onChange={(next: unknown) => {
+                    setAnswer(next);
+                    if (result === null && module.isAnswerReady(next, content)) {
+                        setResult(true);
+                        void recordDay([]);
+                    }
+                }}
+                onSkip={() => void skip()}
+                onNext={() => void nextExercise()}
+                busy={generating || transitioning}
+                error={error}
+                shell={shell}
+            />
+        );
+    }
+
     const keys: KeyProps[] = [];
     if (error && !exercise) {
         keys.push({ label: 'RETRY', glyph: '↺', hint: 'Try generating again', onPress: () => void generateExercise(), hot: true, busy: generating });
@@ -499,24 +563,11 @@ export const HomeScreen = ({ learner, onSignOut }: Props) => {
 
     return (
         <InstrumentShell
-            level={learner.currentLevel}
-            status={daily ? dailyReadout(daily) : reviewing ? 'REVIEW' : undefined}
-            onStatus={daily ? () => setShowScore(true) : undefined}
+            {...shell}
             // A Ripasso is only revealed afterwards, so it's a fair test.
             channel={reviewing && exercise?.review ? 'review' : exercise?.type}
             keys={keys}
             focused={focused}
-            onProgress={() => void openMixer()}
-            onJournal={() => setShowJournal(true)}
-            onMenu={() => Alert.alert(
-                'Menu',
-                learner.email || undefined,
-                [
-                    { text: 'Cancel', style: 'cancel' },
-                    { text: 'About Percoso', onPress: () => setShowWelcome(true) },
-                    { text: 'Sign out', style: 'destructive', onPress: onSignOut },
-                ],
-            )}
         >
             {exercise && module && content !== null && (
                 <Animated.View

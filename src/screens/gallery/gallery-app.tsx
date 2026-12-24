@@ -7,6 +7,7 @@ import { buildWordSearch, pickWords, WORDS_PER_PUZZLE } from '@percoso/shared';
 
 import type { ExerciseType } from '../../../types';
 import a1Words from '../../curriculum/A1/words.json';
+import { emptyWordSearchProgress } from '../../exercises/word-search';
 import { getCompetencies } from '../../curriculum/curriculum';
 import {
     sampleDescribe,
@@ -27,7 +28,7 @@ import { useAppFonts } from '../../theme/fonts';
 import { MixerScreen } from '../mixer/mixer';
 import { WordSearchScreen } from '../word-search/word-search';
 
-const PAGES: { channel: ExerciseType | 'mixer' | 'word_search' }[] = [
+const PAGES: { channel: ExerciseType | 'mixer' }[] = [
     { channel: 'word_search' },
     { channel: 'translate_en_it' },
     { channel: 'translate_it_en' },
@@ -44,8 +45,7 @@ const newPuzzle = () => buildWordSearch(pickWords(a1Words, WORDS_PER_PUZZLE));
 /**
  * UI gallery: every exercise component with sample content, no Firebase needed.
  * Enable with EXPO_PUBLIC_UI_GALLERY=true (see index.ts).
- * Opens on the word search; BACK or DONE moves on. SKIP / ENTER step through
- * the other pages; the meter icon opens the mixer and the menu returns to the start.
+ * Opens on the word search; SKIP / ENTER / NEXT step through the pages. The meter icon opens the mixer and the menu returns to the start.
  */
 export const GalleryApp = () => {
     const [fontsLoaded] = useAppFonts();
@@ -65,6 +65,7 @@ const Gallery = () => {
     const [value, setValue] = useState('');
     const [focused, setFocused] = useState(false);
     const [puzzle, setPuzzle] = useState(newPuzzle);
+    const [progress, setProgress] = useState(emptyWordSearchProgress);
 
     const go = (next: number) => {
         setValue('');
@@ -76,15 +77,22 @@ const Gallery = () => {
     const status = `${String(page + 1).padStart(2, '0')} / ${String(PAGES.length).padStart(2, '0')}`;
 
     if (channel === 'word_search') {
+        // A fresh grid next time round.
+        const leave = () => {
+            setPuzzle(newPuzzle());
+            setProgress(emptyWordSearchProgress);
+            go(page + 1);
+        };
         return (
             <WordSearchScreen
-                level="A1"
-                puzzle={puzzle}
-                onClose={() => {
-                    // A fresh grid next time round.
-                    setPuzzle(newPuzzle());
-                    go(page + 1);
-                }}
+                content={puzzle}
+                answer={progress}
+                onChange={setProgress}
+                onSkip={leave}
+                onNext={leave}
+                busy={false}
+                error={null}
+                shell={{ level: 'A1', status }}
             />
         );
     }

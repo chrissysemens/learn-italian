@@ -266,12 +266,11 @@ These are useful experiments or analytics once the product has real usage data.
 
 - **Lesson (read-only):** a short lesson to read, with nothing to answer. Unlike Teach Me, the learner doesn't ask for it: the app offers it, for example before a skill they haven't met yet. It can share the Teach Me layout and be saved to the journal. Decide whether it uses up one of the day's exercises.
 - **Daily word search (game):** find Italian words hidden in a grid, then say what each one means. A break from typing.
-  - Built: the grid, the meaning screen and the puzzle builder, in the UI gallery only. A function stores a new A1 puzzle every midnight in Italy (`wordSearches/{level}/days/{day}`). Still to do: a way in from the app, with a Firestore rule so learners can read the puzzle, and word lists for other levels.
+  - Built: an exercise type like the others, picked at random, given to each learner at most once a day (even if skipped). It uses up one of the day's exercises and moves no bars. A function stores a new A1 puzzle every midnight in Italy (`wordSearches/{level}/days/{day}`). Still to do: word lists for other levels.
   - One puzzle a day per level, shared by every learner at that level, and shown at most once a day.
   - Build the grid in code, not with AI. The app only needs a list of words with their accepted meanings, so checking an answer can be free too.
   - Generate it on the server once a day and store it, so everyone gets the same one.
   - Keep it unhurried: no timer or leaderboard.
-  - Decide whether it moves any bars or is just for fun.
 - **New types for higher levels:** A2 can probably use the current types. B1 and up may need new ones for opinions, storytelling and register. Add them as each level needs them.
 - Listening-only mode for Rispondi and Dialogo.
 - Descrivi: settle whether a picture has one clear answer or several acceptable ones before generating images.

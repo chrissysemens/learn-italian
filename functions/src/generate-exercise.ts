@@ -18,6 +18,8 @@ import {
     toHttpsError,
 } from './errors';
 import { requireUid } from './auth';
+import { wordSearchLevel } from './daily-word-search';
+import { giveWordSearch } from './give-word-search';
 import { assertWithinDailyLimit } from './usage/daily-limit';
 import { releaseExercise, takeExercise, type DailyExercises } from './usage/daily-exercises';
 import { AI_MODEL } from './ai-model';
@@ -44,6 +46,11 @@ export const generateExercise = onCall(
                 'GENERATE EXERCISE',
                 request.data,
             );
+
+            // Already made overnight, so there's nothing to generate.
+            if (request.data?.type === 'word_search') {
+                return await giveWordSearch(uid, wordSearchLevel(request.data?.level));
+            }
 
             const openai = new OpenAI({
                 apiKey: openAiApiKey.value(),
