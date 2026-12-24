@@ -1,4 +1,5 @@
 import { Competency, CompetencyProgress, CompetencyCandidate, LearnerError } from "../../domain";
+import { READY_MASTERY } from "./level-progress";
 
 export const buildCompetencyCandidates = (
   competencies: Competency[],
@@ -23,7 +24,7 @@ export const buildCompetencyCandidates = (
 
     return {
       competencyId: competency.id,
-      weight: masteryWeight * errorWeight,
+      weight: masteryWeight * errorWeight * calculateFinishedWeight(competencyProgress?.mastery),
     };
   });
 };
@@ -50,6 +51,15 @@ const calculateMasteryWeight = (
     masteryAdjustment * confidenceFactor
   );
 };
+
+/**
+ * Skills that are already high enough to move up come round less often, so
+ * the others catch up. They still need testing now and then.
+ */
+const FINISHED_WEIGHT = 0.3;
+
+const calculateFinishedWeight = (mastery = 0): number =>
+  Math.round(mastery * 100) >= READY_MASTERY ? FINISHED_WEIGHT : 1;
 
 const calculateErrorWeight = (
   errors: LearnerError[],

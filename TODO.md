@@ -9,7 +9,7 @@ In order:
 3. **Keep the current exercise** when the app closes. Built, saved on the device.
 4. **Daily exercise count and score screen** (section 6). Built for the free tier; still to do: Pro, and the Pro offer on the score screen.
 5. **Ripasso.** Built: about one exercise in four goes back to an old mistake, on a later day. Two correct Ripasso exercises resolve it.
-6. **Moving up and back a level.** Needs the A2 curriculum (section 1).
+6. **Moving up and back a level.** Built, between A1 and A2 (`src/services/learning/level-progress.ts`). To add a level, add its curriculum and list it in `availableLevels`.
 
 Small jobs to fit in between:
 

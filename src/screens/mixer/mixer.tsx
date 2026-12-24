@@ -9,16 +9,14 @@ interface Props {
     level: string;
     competencies: Pick<Competency, 'id' | 'name'>[];
     progress: Pick<CompetencyProgress, 'competencyId' | 'mastery'>[];
-    onStart: () => void;
-    onClose?: () => void;
+    onClose: () => void;
 }
 
 /**
  * Progress "mixer": one level meter per competency at the learner's level.
- * The weakest competencies are marked in signal orange, which is also what the
- * weighted competency selection favours in the next session.
+ * The weakest competencies are marked in signal orange.
  */
-export const MixerScreen = ({ level, competencies, progress, onStart, onClose }: Props) => {
+export const MixerScreen = ({ level, competencies, progress, onClose }: Props) => {
     const masteryById = new Map(progress.map(item => [item.competencyId, item.mastery]));
     const rows = competencies.map(competency => ({
         id: competency.id,
@@ -39,8 +37,7 @@ export const MixerScreen = ({ level, competencies, progress, onStart, onClose }:
     const weakIds = new Set(weakest.map(row => row.id));
 
     const keys = [
-        ...(onClose ? [{ label: 'BACK', glyph: '←', hint: 'Back to the exercise', onPress: onClose }] : []),
-        { label: 'START SESSION', glyph: '▶', hint: 'Start practising', onPress: onStart, hot: true, span: 2 },
+        { label: 'BACK', glyph: '←', hint: 'Back to the exercise', onPress: onClose, hot: true },
     ];
 
     return (
@@ -66,14 +63,14 @@ export const MixerScreen = ({ level, competencies, progress, onStart, onClose }:
 
             {weakest.length > 0 && (
                 <Note style={styles.note}>
-                    Orange = weakest. The next session is weighted towards{' '}
+                    Orange = your weakest:{' '}
                     {weakest.map((row, index) => (
                         <Text key={row.id}>
                             {index > 0 && ' and '}
                             <Strong>{row.name.toLowerCase()}</Strong>
                         </Text>
                     ))}
-                    .
+                    . Skills below 80 come up more often.
                 </Note>
             )}
         </InstrumentShell>

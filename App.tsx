@@ -104,7 +104,19 @@ function AppContent() {
         );
     }
 
-    return <HomeScreen learner={state.learner} onSignOut={() => void signOut()} />;
+    return (
+        <HomeScreen
+            // A fresh start at the new level: nothing carries over from the old one.
+            key={`${state.learner.id}-${state.learner.currentLevel}`}
+            learner={state.learner}
+            onSignOut={() => void signOut()}
+            onLevelChange={async currentLevel => {
+                const learner = { ...state.learner, currentLevel };
+                await saveLearner(learner);
+                setState({ status: 'signed-in', learner });
+            }}
+        />
+    );
 }
 
 /*import React, { useEffect, useState } from 'react';
