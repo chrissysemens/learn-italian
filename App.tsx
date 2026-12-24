@@ -7,6 +7,7 @@ import { HomeScreen } from './src/screens/home/home';
 import { SignInScreen } from './src/screens/sign-in/sign-in';
 import { loadOrCreateLearner, saveLearner } from './src/services/auth/load-learner';
 import { NameScreen } from './src/screens/sign-in/name';
+import { WelcomeScreen } from './src/screens/welcome/welcome';
 import { signOut, subscribeToAuth } from './src/services/auth/session';
 import { reportError } from './src/services/monitoring/sentry';
 import { StatusBar } from 'expo-status-bar';
@@ -80,6 +81,24 @@ function AppContent() {
                     const learner = { ...state.learner, firstName };
                     await saveLearner(learner);
                     setState({ status: 'signed-in', learner });
+                }}
+            />
+        );
+    }
+
+    if (!state.learner.welcomedAt) {
+        return (
+            <WelcomeScreen
+                name={state.learner.firstName}
+                keyLabel="INIZIAMO"
+                onDone={() => {
+                    const learner = { ...state.learner, welcomedAt: new Date().toISOString() };
+                    setState({ status: 'signed-in', learner });
+                    // Don't hold the learner up: if this fails, they see the card again next time.
+                    saveLearner(learner).catch(saveError => {
+                        console.error('Saving welcome state failed', saveError);
+                        reportError(saveError, { stage: 'save-welcome' });
+                    });
                 }}
             />
         );

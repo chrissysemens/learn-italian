@@ -58,7 +58,7 @@ The Firebase configuration is read by `src/config/firebase.ts`.
 
 ### Sign-in
 
-Learners sign in with **Google** or an **email code** (6-digit OTP). On first sign-in, the app creates `learners/{uid}` at A1, taking the name from the Google account. Learners without a name are asked "Come ti chiami?" once.
+Learners sign in with **Google** or an **email code** (6-digit OTP). On first sign-in, the app creates `learners/{uid}` at A1, taking the name from the Google account. Learners without a name are asked "Come ti chiami?" once. Everyone then sees the welcome card once (`welcomedAt` on the learner), and can reopen it from the menu.
 
 One-time setup:
 
