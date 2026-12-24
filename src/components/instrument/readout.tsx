@@ -1,4 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
 
 import { colours } from '../../theme/colours';
 import { typography } from '../../theme/typography';
@@ -10,15 +11,17 @@ interface Props {
     status?: string;
     /** Opens the progress mixer. Hidden when omitted. */
     onProgress?: () => void;
+    /** Opens the learning journal. Hidden when omitted. */
+    onJournal?: () => void;
     /** Opens the menu. Hidden when omitted. */
     onMenu?: () => void;
 }
 
 /**
  * Top strip of the instrument: power LED, wordmark, level and a status readout.
- * Navigation stays minimal (menu, progress), as per the TODO.
+ * Navigation stays minimal (menu, journal, progress), as per the TODO.
  */
-export const Readout = ({ level, status, onProgress, onMenu }: Props) => (
+export const Readout = ({ level, status, onProgress, onJournal, onMenu }: Props) => (
     <View style={styles.container}>
         <View style={styles.left}>
             {onMenu && (
@@ -40,11 +43,28 @@ export const Readout = ({ level, status, onProgress, onMenu }: Props) => (
 
         <View style={styles.right}>
             {status && <Text style={styles.status}>{status}</Text>}
+            {onJournal && (
+                <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel="Learning journal"
+                    hitSlop={{ top: 12, bottom: 12, left: 12, right: 8 }}
+                    onPress={onJournal}
+                >
+                    <Svg width={17} height={17} viewBox="0 0 24 24" fill="none" accessible={false}>
+                        <Path
+                            d="M12 6.5C10 5 7 4.5 3 4.5v13.5c4 0 7 .5 9 2 2-1.5 5-2 9-2V4.5c-4 0-7 .5-9 2Z M12 6.5V20"
+                            stroke={colours.text}
+                            strokeWidth={1.8}
+                            strokeLinejoin="round"
+                        />
+                    </Svg>
+                </Pressable>
+            )}
             {onProgress && (
                 <Pressable
                     accessibilityRole="button"
                     accessibilityLabel="Progress"
-                    hitSlop={12}
+                    hitSlop={{ top: 12, bottom: 12, left: 8, right: 12 }}
                     onPress={onProgress}
                     style={styles.meterIcon}
                 >

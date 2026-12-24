@@ -29,6 +29,7 @@ import type { KeyProps } from '../../components/instrument';
 import { Loading } from '../../components/loading';
 import { colours } from '../../theme/colours';
 import { typography } from '../../theme/typography';
+import { JournalScreen } from '../journal/journal';
 import { LessonScreen } from '../lesson/lesson';
 import { MixerScreen } from '../mixer/mixer';
 import { WelcomeScreen } from '../welcome/welcome';
@@ -63,6 +64,7 @@ export const HomeScreen = ({ learner, onSignOut }: Props) => {
     const [mixerProgress, setMixerProgress] = useState<CompetencyProgress[]>([]);
     const [exerciseRevision, setExerciseRevision] = useState(0);
 
+    const [showJournal, setShowJournal] = useState(false);
     const [showLesson, setShowLesson] = useState(false);
     /** The current exercise's lesson. Reopening it doesn't write a new one. */
     const [lesson, setLesson] = useState<NewLesson | Lesson | null>(null);
@@ -340,6 +342,10 @@ export const HomeScreen = ({ learner, onSignOut }: Props) => {
         );
     }
 
+    if (showJournal) {
+        return <JournalScreen learnerId={learner.id} onClose={() => setShowJournal(false)} />;
+    }
+
     if (showLesson && exercise) {
         return (
             <LessonScreen
@@ -401,6 +407,7 @@ export const HomeScreen = ({ learner, onSignOut }: Props) => {
             keys={keys}
             focused={focused}
             onProgress={() => void openMixer()}
+            onJournal={() => setShowJournal(true)}
             onMenu={() => Alert.alert(
                 'Menu',
                 learner.email || undefined,

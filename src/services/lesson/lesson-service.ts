@@ -18,4 +18,12 @@ export class LessonService {
   save(learnerId: string, lesson: NewLesson): Promise<Lesson> {
     return this.lessonRepo.create(learnerId, lesson);
   }
+
+  getLatest(learnerId: string): Promise<Lesson | null> {
+    return this.lessonRepo.getLatest(learnerId);
+  }
+
+  getBySequence(learnerId: string, sequence: number): Promise<Lesson | null> {
+    return this.lessonRepo.getBySequence(learnerId, sequence);
+  }
 }
