@@ -16,6 +16,7 @@ const wordListSchema = z.array(wordSearchWordSchema);
 /** Levels with a word list. The shared build copies them from src/curriculum. */
 const WORD_LISTS: Record<string, unknown> = {
     A1: require('@percoso/shared/dist/words/A1.json'),
+    A2: require('@percoso/shared/dist/words/A2.json'),
 };
 
 /** Checks a level sent by the app, which becomes part of a database path. */
