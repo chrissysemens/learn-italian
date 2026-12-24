@@ -32,8 +32,8 @@ export const completeExercise = defineExercise<CompleteExerciseContent, Answers,
     }),
     answerPayload: values => ({ type: 'complete', values }),
     toEvaluation: toDomainEvaluation,
-    View: ({ content, onChange, onSubmit }) => (
-        <CompleteExercise content={content} onChange={onChange} onSubmit={onSubmit} />
+    View: ({ content, answer, onChange, onSubmit }) => (
+        <CompleteExercise content={content} answers={answer} onChange={onChange} onSubmit={onSubmit} />
     ),
     Review: ({ content, answer, result }) => (
         <CompleteAnswer content={content} answers={answer} evaluation={result} />
