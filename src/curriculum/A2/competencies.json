@@ -1,0 +1,433 @@
+[
+    {
+        "id": "a2-present-irregular",
+        "level": "A2",
+        "category": "grammar",
+        "name": "Irregular present verbs",
+        "description": "Understand and use common irregular verbs beyond the A1 set in the present indicative: venire, uscire, dire, dare, sapere, bere, rimanere and scegliere.",
+        "tags": [
+            "verbs",
+            "present-tense",
+            "irregular-verbs"
+        ]
+    },
+    {
+        "id": "a2-articulated-prepositions",
+        "level": "A2",
+        "category": "grammar",
+        "name": "Articulated prepositions",
+        "description": "Combine di, a, da, in and su with the definite article, as in del, alla, dagli, nel and sulle, and recognise common cases where no article is used, such as a casa and in ufficio.",
+        "tags": [
+            "prepositions",
+            "articulated-prepositions",
+            "articles"
+        ]
+    },
+    {
+        "id": "a2-possessives-family",
+        "level": "A2",
+        "category": "grammar",
+        "name": "Possessives with family members",
+        "description": "Leave out the article with a single family member (mia sorella), and keep it with plurals, with loro, and when the noun is described (le mie sorelle, il loro padre, la mia sorella maggiore).",
+        "tags": [
+            "possessives",
+            "articles",
+            "family"
+        ]
+    },
+    {
+        "id": "a2-irregular-participles",
+        "level": "A2",
+        "category": "grammar",
+        "name": "Irregular past participles",
+        "description": "Form and use the passato prossimo of common verbs with irregular past participles, such as fatto, detto, scritto, letto, visto, preso, messo, aperto and venuto.",
+        "tags": [
+            "verbs",
+            "past-tense",
+            "passato-prossimo",
+            "past-participle",
+            "irregular-verbs"
+        ]
+    },
+    {
+        "id": "a2-passato-prossimo-auxiliary",
+        "level": "A2",
+        "category": "grammar",
+        "name": "Essere or avere in the past",
+        "description": "Choose essere or avere for a wider range of verbs in the passato prossimo, including verbs of change and staying such as diventare, nascere, rimanere and succedere.",
+        "tags": [
+            "verbs",
+            "past-tense",
+            "passato-prossimo",
+            "essere",
+            "avere"
+        ]
+    },
+    {
+        "id": "a2-passato-prossimo-agreement",
+        "level": "A2",
+        "category": "grammar",
+        "name": "Past participle agreement with essere",
+        "description": "Make the past participle agree with the subject in gender and number when the auxiliary is essere, as in Maria è andata and siamo partiti.",
+        "tags": [
+            "verbs",
+            "past-tense",
+            "passato-prossimo",
+            "past-participle",
+            "agreement"
+        ]
+    },
+    {
+        "id": "a2-passato-prossimo-reflexive",
+        "level": "A2",
+        "category": "grammar",
+        "name": "Reflexive verbs in the past",
+        "description": "Form and use the passato prossimo of common reflexive verbs with essere, as in mi sono alzato and ci siamo divertiti.",
+        "tags": [
+            "verbs",
+            "past-tense",
+            "passato-prossimo",
+            "reflexive-verbs"
+        ]
+    },
+    {
+        "id": "a2-imperfetto-formation",
+        "level": "A2",
+        "category": "grammar",
+        "name": "Imperfetto formation",
+        "description": "Conjugate common verbs in the imperfetto, including the irregular verbs essere, fare, dire and bere.",
+        "tags": [
+            "verbs",
+            "past-tense",
+            "imperfetto"
+        ]
+    },
+    {
+        "id": "a2-imperfetto-habits",
+        "level": "A2",
+        "category": "grammar",
+        "name": "Imperfetto for past habits",
+        "description": "Use the imperfetto to say what someone used to do or did regularly, for example in childhood.",
+        "tags": [
+            "verbs",
+            "past-tense",
+            "imperfetto",
+            "habits"
+        ]
+    },
+    {
+        "id": "a2-imperfetto-descriptions",
+        "level": "A2",
+        "category": "grammar",
+        "name": "Imperfetto for descriptions",
+        "description": "Use the imperfetto to describe people, places, weather, age, feelings and situations in the past.",
+        "tags": [
+            "verbs",
+            "past-tense",
+            "imperfetto",
+            "descriptions"
+        ]
+    },
+    {
+        "id": "a2-passato-prossimo-imperfetto",
+        "level": "A2",
+        "category": "grammar",
+        "name": "Passato prossimo or imperfetto",
+        "description": "Choose between the passato prossimo for completed events and the imperfetto for background, habits and actions in progress, in clear everyday contexts.",
+        "tags": [
+            "verbs",
+            "past-tense",
+            "passato-prossimo",
+            "imperfetto",
+            "contrast"
+        ]
+    },
+    {
+        "id": "a2-direct-object-pronouns",
+        "level": "A2",
+        "category": "grammar",
+        "name": "Direct object pronouns",
+        "description": "Understand and use mi, ti, lo, la, ci, vi, li and le to replace a direct object, placed before a conjugated verb.",
+        "tags": [
+            "pronouns",
+            "direct-object"
+        ]
+    },
+    {
+        "id": "a2-direct-pronouns-past",
+        "level": "A2",
+        "category": "grammar",
+        "name": "Direct pronouns in the past",
+        "description": "Use lo, la, li and le with the passato prossimo, making the past participle agree, as in l'ho vista and li ho comprati.",
+        "tags": [
+            "pronouns",
+            "direct-object",
+            "past-tense",
+            "passato-prossimo",
+            "agreement"
+        ]
+    },
+    {
+        "id": "a2-indirect-object-pronouns",
+        "level": "A2",
+        "category": "grammar",
+        "name": "Indirect object pronouns",
+        "description": "Understand and use mi, ti, gli, le, ci and vi to say to or for whom something is done, with verbs such as dare, dire, telefonare and scrivere.",
+        "tags": [
+            "pronouns",
+            "indirect-object"
+        ]
+    },
+    {
+        "id": "a2-pronouns-with-infinitives",
+        "level": "A2",
+        "category": "grammar",
+        "name": "Pronouns with infinitives",
+        "description": "Place a single object or reflexive pronoun correctly with potere, volere or dovere and an infinitive, either before the conjugated verb or attached to the infinitive: lo posso fare, posso farlo.",
+        "tags": [
+            "pronouns",
+            "infinitive",
+            "modal-verbs",
+            "word-order"
+        ]
+    },
+    {
+        "id": "a2-ci-place",
+        "level": "A2",
+        "category": "grammar",
+        "name": "Ci for places",
+        "description": "Use ci to replace a place already mentioned, as in ci vado domani and ci sono stato.",
+        "tags": [
+            "pronouns",
+            "ci",
+            "place"
+        ]
+    },
+    {
+        "id": "a2-ne-quantity",
+        "level": "A2",
+        "category": "grammar",
+        "name": "Ne for quantities",
+        "description": "Use ne with a number or quantity to refer to something already mentioned, as in ne prendo due and ne vorrei un chilo.",
+        "tags": [
+            "pronouns",
+            "ne",
+            "quantity"
+        ]
+    },
+    {
+        "id": "a2-comparatives",
+        "level": "A2",
+        "category": "grammar",
+        "name": "Comparatives",
+        "description": "Compare people, places and things using più and meno with di, and use che when comparing two qualities, actions or phrases with prepositions.",
+        "tags": [
+            "comparatives",
+            "adjectives",
+            "di",
+            "che"
+        ]
+    },
+    {
+        "id": "a2-relative-superlative",
+        "level": "A2",
+        "category": "grammar",
+        "name": "The most and the least",
+        "description": "Use il più and il meno with an adjective to say which of a group stands out, as in la città più bella d'Italia.",
+        "tags": [
+            "superlatives",
+            "adjectives",
+            "articles"
+        ]
+    },
+    {
+        "id": "a2-absolute-superlative",
+        "level": "A2",
+        "category": "grammar",
+        "name": "Very: -issimo",
+        "description": "Use the ending -issimo with common adjectives and adverbs to express a very high degree, with correct agreement.",
+        "tags": [
+            "superlatives",
+            "adjectives",
+            "agreement"
+        ]
+    },
+    {
+        "id": "a2-meglio-migliore",
+        "level": "A2",
+        "category": "grammar",
+        "name": "Better and worse",
+        "description": "Use migliore and peggiore with nouns, and meglio and peggio with verbs, without adding più.",
+        "tags": [
+            "comparatives",
+            "irregular",
+            "adjectives",
+            "adverbs"
+        ]
+    },
+    {
+        "id": "a2-buono-bene",
+        "level": "A2",
+        "category": "grammar",
+        "name": "Buono or bene",
+        "description": "Choose buono to describe a noun and bene to describe how something is done or how someone is, including buono in its short form before a noun (un buon caffè).",
+        "tags": [
+            "adjectives",
+            "adverbs",
+            "buono",
+            "bene"
+        ]
+    },
+    {
+        "id": "a2-imperative-informal",
+        "level": "A2",
+        "category": "grammar",
+        "name": "Informal imperative",
+        "description": "Give simple instructions, advice and directions with the tu, noi and voi imperative, including the negative tu form with non and an infinitive, and common irregular forms.",
+        "tags": [
+            "verbs",
+            "imperative",
+            "informal",
+            "instructions"
+        ]
+    },
+    {
+        "id": "a2-imperative-polite",
+        "level": "A2",
+        "category": "grammar",
+        "name": "Polite imperative",
+        "description": "Understand and use common Lei imperatives in shops, services and directions, such as scusi, senta, mi dica, prenda and giri.",
+        "tags": [
+            "verbs",
+            "imperative",
+            "formal",
+            "register"
+        ]
+    },
+    {
+        "id": "a2-future-regular",
+        "level": "A2",
+        "category": "grammar",
+        "name": "Future: regular verbs",
+        "description": "Conjugate and use regular verbs in the futuro semplice to talk about plans, predictions and promises.",
+        "tags": [
+            "verbs",
+            "future-tense",
+            "regular-verbs"
+        ]
+    },
+    {
+        "id": "a2-future-irregular",
+        "level": "A2",
+        "category": "grammar",
+        "name": "Future: irregular verbs",
+        "description": "Conjugate and use common irregular verbs in the futuro semplice, such as essere, avere, andare, fare, potere, dovere, venire and vedere.",
+        "tags": [
+            "verbs",
+            "future-tense",
+            "irregular-verbs"
+        ]
+    },
+    {
+        "id": "a2-stare-gerundio",
+        "level": "A2",
+        "category": "grammar",
+        "name": "Stare + gerund",
+        "description": "Use the present of stare with a gerund to say what is happening right now, and recognise when the simple present is more natural.",
+        "tags": [
+            "verbs",
+            "present-tense",
+            "stare",
+            "gerund"
+        ]
+    },
+    {
+        "id": "a2-relative-che",
+        "level": "A2",
+        "category": "grammar",
+        "name": "Relative pronoun che",
+        "description": "Join two simple sentences with che, for both people and things, as the subject or direct object.",
+        "tags": [
+            "pronouns",
+            "relative-pronouns",
+            "che"
+        ]
+    },
+    {
+        "id": "a2-indefinite-quantities",
+        "level": "A2",
+        "category": "grammar",
+        "name": "Qualche and alcuni",
+        "description": "Use qualche with a singular noun and alcuni or alcune with a plural noun to mean some or a few.",
+        "tags": [
+            "indefinites",
+            "quantity",
+            "qualche",
+            "alcuni"
+        ]
+    },
+    {
+        "id": "a2-indefinite-pronouns",
+        "level": "A2",
+        "category": "grammar",
+        "name": "Someone, something, nobody, nothing",
+        "description": "Use qualcuno, qualcosa, nessuno and niente, including non before the verb when nessuno or niente comes after it.",
+        "tags": [
+            "indefinites",
+            "pronouns",
+            "negation"
+        ]
+    },
+    {
+        "id": "a2-sequencing",
+        "level": "A2",
+        "category": "grammar",
+        "name": "Putting events in order",
+        "description": "Order events in a short account using words such as prima, poi, dopo, mentre, quando, alla fine and infine.",
+        "tags": [
+            "connectives",
+            "sequencing",
+            "narration"
+        ]
+    },
+    {
+        "id": "a2-cause-result",
+        "level": "A2",
+        "category": "grammar",
+        "name": "Giving reasons and results",
+        "description": "Link simple ideas of cause, result and contrast using perché, siccome, quindi, così and però.",
+        "tags": [
+            "connectives",
+            "cause",
+            "result",
+            "contrast"
+        ]
+    },
+    {
+        "id": "a2-sapere-conoscere",
+        "level": "A2",
+        "category": "grammar",
+        "name": "Sapere or conoscere",
+        "description": "Choose sapere for facts and skills, and conoscere for people and places, in the present tense.",
+        "tags": [
+            "verbs",
+            "sapere",
+            "conoscere",
+            "vocabulary"
+        ]
+    },
+    {
+        "id": "a2-duration-da-per",
+        "level": "A2",
+        "category": "grammar",
+        "name": "How long: da and per",
+        "description": "Use da with the present tense for something still going on, and per for a completed period in the past.",
+        "tags": [
+            "prepositions",
+            "time",
+            "duration",
+            "da",
+            "per"
+        ]
+    }
+]
