@@ -8,5 +8,7 @@ export interface Learner {
   currentLevel: CefrLevel;
 
   createdAt: string;
+  /** When the learner dismissed the welcome card. Unset: show it. */
+  welcomedAt?: string;
   lastActiveAt?: string;
 }

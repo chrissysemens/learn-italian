@@ -29,6 +29,7 @@ import { Loading } from '../../components/loading';
 import { colours } from '../../theme/colours';
 import { typography } from '../../theme/typography';
 import { MixerScreen } from '../mixer/mixer';
+import { WelcomeScreen } from '../welcome/welcome';
 
 interface Props {
     learner: Learner;
@@ -56,6 +57,7 @@ export const HomeScreen = ({ learner, onSignOut }: Props) => {
     const [error, setError] = useState<string | null>(null);
     const [focused, setFocused] = useState(false);
     const [showMixer, setShowMixer] = useState(false);
+    const [showWelcome, setShowWelcome] = useState(false);
     const [mixerProgress, setMixerProgress] = useState<CompetencyProgress[]>([]);
     const [exerciseRevision, setExerciseRevision] = useState(0);
 
@@ -271,6 +273,16 @@ export const HomeScreen = ({ learner, onSignOut }: Props) => {
         );
     }
 
+    if (showWelcome) {
+        return (
+            <WelcomeScreen
+                name={learner.firstName}
+                keyLabel="BACK"
+                onDone={() => setShowWelcome(false)}
+            />
+        );
+    }
+
     if (generating || (!exercise && !error)) {
         return <Loading text="Preparing your exercise..." />;
     }
@@ -320,10 +332,11 @@ export const HomeScreen = ({ learner, onSignOut }: Props) => {
             focused={focused}
             onProgress={() => void openMixer()}
             onMenu={() => Alert.alert(
-                'Sign out?',
+                'Menu',
                 learner.email || undefined,
                 [
                     { text: 'Cancel', style: 'cancel' },
+                    { text: 'About Percoso', onPress: () => setShowWelcome(true) },
                     { text: 'Sign out', style: 'destructive', onPress: onSignOut },
                 ],
             )}
