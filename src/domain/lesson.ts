@@ -1,18 +1,16 @@
-export interface Lesson {
-  id: string;
-  sequence: number;
-  competencyIds: string[];
-  topicId?: string;
-  exerciseId: string;
-  title: string;
-  content: string;
-  createdAt: string;
-}
+import type { LessonContent } from '@percoso/shared';
 
 export interface NewLesson {
   competencyIds: string[];
   topicId?: string;
   exerciseId: string;
-  title: string;
-  content: string;
+  content: LessonContent;
+}
+
+/** A saved Teach Me lesson. Never changed after it's created. */
+export interface Lesson extends NewLesson {
+  id: string;
+  /** 1 for the learner's first lesson, then 2, 3… */
+  sequence: number;
+  createdAt: string;
 }

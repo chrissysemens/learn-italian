@@ -9,13 +9,15 @@ export const CALLABLE_TIMEOUT_MS = 130_000;
  */
 export const functionErrorMessage = (
     error: unknown,
-    action: 'generate' | 'evaluate' | 'converse',
+    action: 'generate' | 'evaluate' | 'converse' | 'teach',
 ): string => {
     const fallback = action === 'generate'
         ? 'Unable to generate an exercise.'
         : action === 'evaluate'
             ? 'Unable to evaluate your answer. Press ENTER to try again.'
-            : 'Your partner could not reply. Press SEND to try again.';
+            : action === 'converse'
+                ? 'Your partner could not reply. Press SEND to try again.'
+                : 'Unable to prepare a lesson.';
 
     if (!(error instanceof FirebaseError)) return fallback;
 
