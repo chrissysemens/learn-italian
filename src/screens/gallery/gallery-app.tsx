@@ -3,7 +3,10 @@ import { StyleSheet } from 'react-native';
 import { SafeAreaProvider, SafeAreaView, initialWindowMetrics } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 
+import { buildWordSearch, pickWords, WORDS_PER_PUZZLE } from '@percoso/shared';
+
 import type { ExerciseType } from '../../../types';
+import a1Words from '../../curriculum/A1/words.json';
 import { getCompetencies } from '../../curriculum/curriculum';
 import {
     sampleDescribe,
@@ -12,7 +15,6 @@ import {
     sampleReview,
     sampleTranslateEnIt,
     sampleTranslateItEn,
-    sampleWords,
 } from '../../data/mock/ui-samples';
 import { DescribeExercise } from '../../components/exercises/describe';
 import { RespondExercise } from '../../components/exercises/respond';
@@ -22,7 +24,6 @@ import { InstrumentShell } from '../../components/instrument';
 import type { KeyProps } from '../../components/instrument';
 import { colours } from '../../theme/colours';
 import { useAppFonts } from '../../theme/fonts';
-import { buildWordSearch, pickWords, WORDS_PER_PUZZLE } from '../../services/word-search/build-word-search';
 import { MixerScreen } from '../mixer/mixer';
 import { WordSearchScreen } from '../word-search/word-search';
 
@@ -38,7 +39,7 @@ const PAGES: { channel: ExerciseType | 'mixer' | 'word_search' }[] = [
 
 const REVIEW_PAGE = PAGES.findIndex(page => page.channel === 'review');
 
-const newPuzzle = () => buildWordSearch(pickWords(sampleWords, WORDS_PER_PUZZLE));
+const newPuzzle = () => buildWordSearch(pickWords(a1Words, WORDS_PER_PUZZLE));
 
 /**
  * UI gallery: every exercise component with sample content, no Firebase needed.

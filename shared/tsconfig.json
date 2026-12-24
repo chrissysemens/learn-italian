@@ -13,7 +13,8 @@
   "include": [
     "./index.ts",
     "./schemas/**/*.ts",
-    "./domain/**/*.ts"
+    "./domain/**/*.ts",
+    "./word-search/**/*.ts"
   ],
   "exclude": [
     "node_modules",

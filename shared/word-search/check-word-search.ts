@@ -1,4 +1,4 @@
-import type { PlacedWord, WordSearchWord } from '../../domain/word-search';
+import type { PlacedWord, WordSearchWord } from './types';
 
 /** The word whose letters are exactly the ones selected, in any order. */
 export const matchSelection = (words: PlacedWord[], selected: number[]): PlacedWord | null => {
