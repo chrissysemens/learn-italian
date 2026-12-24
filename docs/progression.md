@@ -1,0 +1,104 @@
+# Progression
+
+How a learner moves through Percoso: the day, getting help, moving up a level and moving back. Decided with the founder on 2026-12-24. Nothing here is built yet unless it says so.
+
+## The principle
+
+**Guided learning, not a quiz.**
+
+Percoso is slow on purpose. Learners will get stuck, and that's where the learning happens. When they don't know something, they should stop, find out, and try to remember it before moving on. A few exercises done slowly beat fifty done fast.
+
+Check every feature against this. No timers, streak pressure, or rewards for speed.
+
+## Welcome card
+
+Shown once, on first sign-in. It can be opened again from the menu. Draft copy:
+
+> **Benvenuto, {name}.**
+>
+> This isn't a quiz, and there's no clock.
+>
+> You'll get stuck. That's where the learning happens.
+>
+> When you don't know something, stop and go and find it: a dictionary, a translation site, a friend. Say it out loud. Try to remember it before you move on.
+>
+> A few exercises done slowly beat fifty done fast.
+>
+> **[ INIZIAMO ]**
+
+"Benvenuto" is the masculine form. We don't ask for gender, so consider "Ciao, {name}." instead.
+
+## The day
+
+There are no sessions. The day is the unit.
+
+- Each learner has a **daily number of exercises**. Starting points are 10–15 for free and 50–100 for Pro. Both are still capped.
+- The final numbers come from measured cost per exercise (`aiUsage`). Keep them configurable.
+- The limit counts **exercises, not AI calls**. Some exercises cost more than others, and we absorb that. The existing cap of 150 AI calls a day (`DAILY_AI_CALL_LIMIT`) stays as an abuse guard that normal use should never reach. Raise it before launching Pro.
+- An exercise counts when it is **generated**. Skipping neither refunds it nor uses another.
+- The server enforces the limit.
+- The top bar shows the count, e.g. `04 / 12`.
+
+### Score screen
+
+Shown when the day's exercises are used up, and available at any time. It shows which skills moved up, which slipped, and "A domani!". Free learners also see the Pro offer here.
+
+## Teach Me
+
+A small teacher's hat button near the exercise. The full notes are in `TODO.md`, section 4.
+
+- It swaps the exercise for a short lesson: **key words, the grammar rule, and an example**. It never gives the answer.
+- Going back restores the exercise as it was.
+- Asking for help is never penalised. The attempt becomes **assisted**: it gets normal feedback, but doesn't move the bars. The skill is tested again later with a fresh exercise.
+- Every lesson is saved to the learning journal as Lesson 1, Lesson 2, and so on.
+- Opening a lesson doesn't use up one of the day's exercises.
+
+## Moving up a level
+
+A learner is ready for the next level when **every bar is at 80 or above, held for 5 practice days**.
+
+- **Every bar, not the average.** An average would hide a weak area.
+- **80, not 100.** One mistake would knock a full bar down.
+- **Practice days, not calendar days.** A practice day is a day with at least one evaluated exercise. If any bar is below 80 at the end of a practice day, the count restarts.
+
+Then show a congratulations splash and ask "Vuoi passare ad A2?". The learner can say no and ask again later.
+
+**Later:** add the mixed checkpoint described in `ladder/A1.md` (a conversation, some reading, some writing) as a step before moving up. The first version uses the bars alone.
+
+### How long A1 would take
+
+Simulated with the app's current mastery and selection rules, 32 A1 skills and 12 exercises a day, all unassisted:
+
+| Answers right | 1 skill per exercise | 2 skills per exercise |
+|---|---|---|
+| 95% | 82 practice days | 45 |
+| 85% | 113 | 63 |
+| 75% | 195 | 95 |
+
+These are medians of 25 runs, and only a rough guide: real evaluations give partial scores. Two to four months for a typical learner fits the principle.
+
+If real use turns out slower, change how skills are chosen first. Exercises are currently picked almost evenly, so finished skills keep coming up. Favouring bars below 80 cut the 85% case from 113 days to 84.
+
+## Moving back
+
+**Offer, never force.** If a learner clearly struggles for several practice days after moving up, ask whether they'd like to top up the previous level for a bit. They can also switch level themselves at any time. Bars for every level are kept.
+
+## Needed before this can ship
+
+- **An A2 curriculum.** Only A1 has competencies and topics, so there's nothing to move up to yet.
+- **Keep the current exercise.** The app generates a new exercise every time it opens. Once exercises are counted, reopening the app would use one up. Save the unfinished exercise and restore it.
+- **Model prices** in `functions/src/usage/pricing.ts`, to work out cost per exercise.
+
+## Still to decide
+
+- What replaces START SESSION on the mixer. One idea is "PRACTISE THIS" for a chosen weak skill.
+- What counts as "clearly struggling" after moving up.
+- The final free and Pro numbers, and the price.
+
+## Build order
+
+1. Welcome card
+2. Teach Me and the journal
+3. Keep the current exercise, then the daily exercise count and score screen
+4. Ripasso (review) exercises
+5. Moving up and back, with the A2 curriculum

@@ -1,3 +1,5 @@
+Progression (the day, Teach Me, moving up and back) is decided in [docs/progression.md](docs/progression.md).
+
 # Must Have
 
 These are required for a coherent V1 learning loop. Build them in roughly this order.
