@@ -6,7 +6,7 @@ In order:
 
 1. **Welcome card** on first sign-in, reopenable from the menu.
 2. **Teach Me and the journal** (section 4). Built; keep checking that lessons never give the answer away.
-3. **Keep the current exercise.** The app generates a new one every time it opens, which would use up a daily exercise.
+3. **Keep the current exercise** when the app closes. Built, saved on the device.
 4. **Daily exercise count and score screen** (section 6).
 5. **Ripasso**, the review exercise type.
 6. **Moving up and back a level.** Needs the A2 curriculum (section 1).
