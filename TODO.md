@@ -7,12 +7,13 @@ In order:
 1. **Welcome card** on first sign-in, reopenable from the menu.
 2. **Teach Me and the journal** (section 4). Built; keep checking that lessons never give the answer away.
 3. **Keep the current exercise** when the app closes. Built, saved on the device.
-4. **Daily exercise count and score screen** (section 6).
+4. **Daily exercise count and score screen** (section 6). Built for the free tier; still to do: Pro, and the Pro offer on the score screen.
 5. **Ripasso**, the review exercise type.
 6. **Moving up and back a level.** Needs the A2 curriculum (section 1).
 
 Small jobs to fit in between:
 
+- Before launch, bring the free daily limit down from its testing value of 50 (`functions/src/usage/daily-exercises.ts`).
 - Fill in the `gpt-6-luna` prices in `functions/src/usage/pricing.ts`. Until then, no cost per exercise is recorded.
 - Go through the `npm audit` findings in the app and in `functions`.
 - Admin page for AI spend and learners.

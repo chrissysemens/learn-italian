@@ -9,6 +9,7 @@ import {
 import { httpsCallable } from 'firebase/functions';
 import { functions } from '../../config/firebase';
 import { getExerciseModule } from '../../exercises/registry';
+import { dailyExercisesSchema } from './daily-exercises';
 import { CALLABLE_TIMEOUT_MS } from './function-error-message';
 
 import * as Crypto from 'expo-crypto';
@@ -66,12 +67,14 @@ export class FirebaseExerciseGenerator
 
         const module = getExerciseModule(request.type);
         const content = module.contentSchema.parse(result.data);
+        const daily = dailyExercisesSchema.safeParse((result.data as { daily?: unknown }).daily);
 
         return {
             ...baseExercise,
             type: request.type,
             prompt: module.promptOf(content),
             content,
+            ...(daily.success ? { daily: daily.data } : {}),
         };
     }
 }
