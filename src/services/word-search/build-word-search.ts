@@ -34,9 +34,13 @@ const lineCells = (row: number, column: number, step: readonly [number, number],
   return Array.from({ length }, (_, i) => (row + step[0] * i) * size + column + step[1] * i);
 };
 
+const contains = (longer: string, shorter: string): boolean =>
+  longer.includes(shorter) || longer.includes([...shorter].reverse().join(''));
+
 /**
- * Picks words that fit the grid. None contains another ("ora" in "lavora"),
- * because then the same letters could answer for both.
+ * Picks words that fit the grid. None contains another, forwards ("ora" in
+ * "lavora") or backwards ("fame" in "semaforo"), because then the shorter one
+ * could be read in two places.
  */
 export const pickWords = (pool: WordSearchWord[], count: number, random: Random = Math.random, size = GRID_SIZE): WordSearchWord[] => {
   const picked: WordSearchWord[] = [];
@@ -46,7 +50,7 @@ export const pickWords = (pool: WordSearchWord[], count: number, random: Random 
     if (!/^[A-Z]{3,}$/.test(letters) || letters.length > size) continue;
     const clashes = picked.some(other => {
       const otherLetters = gridLetters(other.italian);
-      return otherLetters.includes(letters) || letters.includes(otherLetters);
+      return contains(otherLetters, letters) || contains(letters, otherLetters);
     });
     if (!clashes) picked.push(word);
   }
