@@ -20,6 +20,7 @@ interface Props {
      */
     focused?: boolean;
     onProgress?: () => void;
+    onJournal?: () => void;
     onMenu?: () => void;
     children: ReactNode;
 }
@@ -32,6 +33,7 @@ export const InstrumentShell = ({
     keys,
     focused = false,
     onProgress,
+    onJournal,
     onMenu,
     children,
 }: Props) => {
@@ -53,7 +55,7 @@ export const InstrumentShell = ({
     return (
         <KeyboardAvoidingView style={styles.container} behavior="padding">
             <Animated.View style={{ opacity: chrome }} pointerEvents={focused ? 'none' : 'auto'}>
-                <Readout level={level} status={status} onProgress={onProgress} onMenu={onMenu} />
+                <Readout level={level} status={status} onProgress={onProgress} onJournal={onJournal} onMenu={onMenu} />
                 {channel && (
                     <View style={styles.channel}>
                         <ChannelStrip active={channel} />

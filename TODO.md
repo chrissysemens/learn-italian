@@ -5,7 +5,7 @@ Last reviewed 2026-12-24. Progression (the day, Teach Me, moving up and back) is
 In order:
 
 1. **Welcome card** on first sign-in, reopenable from the menu.
-2. **Teach Me and the journal** (section 4).
+2. **Teach Me and the journal** (section 4). Built; keep checking that lessons never give the answer away.
 3. **Keep the current exercise.** The app generates a new one every time it opens, which would use up a daily exercise.
 4. **Daily exercise count and score screen** (section 6).
 5. **Ripasso**, the review exercise type.
