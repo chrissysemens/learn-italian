@@ -1,12 +1,49 @@
+Last reviewed 2026-12-24. Progression (the day, Teach Me, moving up and back) is decided in [docs/progression.md](docs/progression.md).
+
+# Next Up
+
+In order:
+
+1. **Welcome card** on first sign-in, reopenable from the menu.
+2. **Teach Me and the journal** (section 4).
+3. **Keep the current exercise.** The app generates a new one every time it opens, which would use up a daily exercise.
+4. **Daily exercise count and score screen** (section 6).
+5. **Ripasso**, the review exercise type.
+6. **Moving up and back a level.** Needs the A2 curriculum (section 1).
+
+Small jobs to fit in between:
+
+- Fill in the `gpt-6-luna` prices in `functions/src/usage/pricing.ts`. Until then, no cost per exercise is recorded.
+- Go through the `npm audit` findings in the app and in `functions`.
+- Admin page for AI spend and learners.
+
+# Done
+
+- Exercise types: Completa, translation both ways, Rispondi (on-device speech) and Dialogo. Adding a type is described in the README.
+- Sign-in with Google or an emailed code, a one-time name step, and sign-out.
+- Firestore rules: learners can only reach their own data. AI functions require sign-in and have a daily call cap.
+- Error reporting with Sentry, and token logging for every AI call.
+- Dev builds call the deployed functions unless `EXPO_PUBLIC_FUNCTIONS_EMULATOR_HOST` is set.
+
 # Must Have
 
 These are required for a coherent V1 learning loop. Build them in roughly this order.
 
 ## 1. Curriculum and learner identity
 
+### A2 curriculum, then B1 and up
+
+Only A1 has competencies and topics (`src/curriculum/A1`: 32 competencies, 13 topics). `getCompetencies` and `getTopics` return nothing for other levels.
+
+- Start from the syllabuses already in `ladder/` (`A2.md` to `C2.md`), which list the grammar, topics and goals for each level.
+- Map A2 first, into `src/curriculum/A2/competencies.json` and `topics.json` in the A1 format.
+- Keep each competency small enough to test in one exercise. This gets harder higher up, where skills such as arguing a point or changing register are less clear-cut than a verb form. B1+ may need competencies based on what the learner can do, not only on grammar.
+- Check that prompts, text length limits and exercise types suit each new level.
+- Have a fluent speaker review each level before release.
+
 ### A1 error rule taxonomy
 
-Populate competency-specific `errorRules` for the A1 curriculum.
+Populate competency-specific `errorRules` for the A1 curriculum. So far only `a1-present-fare` has them.
 
 - Keep rule IDs stable once learner errors can be persisted against them.
 - Rules should describe distinct, trackable mistakes rather than generic "wrong answer" categories.
@@ -14,8 +51,6 @@ Populate competency-specific `errorRules` for the A1 curriculum.
 - Review rules alongside the real evaluator implementation.
 
 ### Learner identification
-
-Current testing limitation:
 
 - Done: learners sign in with Firebase Auth (Google), and each learner is `learners/{uid}`.
 - Done: email OTP sign-in.
@@ -58,11 +93,22 @@ Current testing limitation:
 ### Icon interactions
 
 - Use small monochrome icons for primary actions rather than conventional buttons.
-- Use a chalkboard-style icon for Learn and a skipping-rope-style icon for Skip.
+- Use a teacher's hat icon for Teach Me, placed near the exercise, and a skipping-rope-style icon for Skip.
 - Show explanatory labels during the learner's initial experience; allow labels to disappear once familiar.
 - Long press reveals an icon label without performing the action.
 - Normal tap performs the action.
 - Provide accessibility labels independently of visible labels.
+
+### Mixer
+
+- START SESSION does nothing, and there are no sessions any more. Decide what replaces it, for example "PRACTISE THIS" for a chosen weak skill.
+- Update the "next session" wording to match.
+- Long names are cut off ("PRESENT TENSE: -…").
+- Make the difference between "—" (not tried) and "0" clear.
+
+### Which skills come up
+
+- Exercises are picked almost evenly, so finished skills keep coming back. Favour bars below 80, and keep a few finished skills in the mix as revision. Build this with moving up a level (`select-competency.ts`, `build-competency-candiates.ts`).
 
 ### Conversation (Dialogo) partner behaviour by level
 
@@ -108,6 +154,8 @@ Answers submitted after "Teach me" are assisted attempts.
 ### Teach Me / lesson mode
 
 - Each exercise can offer "Teach me this".
+- Lesson layout: key words, the grammar rule, then an example.
+- Opening a lesson doesn't use up one of the day's exercises.
 - Remove the current exercise from view and generate a short, targeted lesson for what is needed to understand it without revealing its answer.
 - Lesson generation receives the actual exercise and relevant curriculum context.
 - Keep lesson generation separate from exercise generation/evaluation.
@@ -160,16 +208,23 @@ V1 heuristic:
 ## 6. Usage and subscriptions before commercial launch
 
 - Support free and paid access tiers.
-- Give free learners a configurable daily learning allowance.
+- Give free learners a configurable daily number of exercises (starting point: 10–15).
 - Keep the allowance configurable rather than hardcoding values such as 10, 15, or 20 in learning-domain logic.
-- Consume free-tier allowance when a new AI-generated exercise is created, not when it is answered.
+- Use up one of the day's exercises when a new AI-generated exercise is created, not when it is answered.
 - Do not consume an additional unit when skipping; the skipped exercise has already consumed its generation unit.
-- Give paid learners a substantially higher or effectively unlimited learner-facing allowance.
+- Give paid learners a higher daily number of exercises, still capped (starting point: 50–100). Raise `DAILY_AI_CALL_LIMIT` to match, because it's only an abuse guard.
+- The limit counts exercises, not AI calls. Heavier exercises are absorbed.
 - Keep usage and billing separate from mastery, confidence, and learner progression.
 - Add server-side usage enforcement before commercial launch; do not trust client-side counters.
 - Consider separate internal abuse and cost controls for Teach Me, evaluation, and other model operations without exposing API-call accounting to the learner.
 - Determine final allowances and paid pricing from measured real-world model usage and costs during testing.
 - Measurement is in place: every OpenAI call writes an `aiUsage` document (server-only) with the stage, exercise type, learner, and token counts, plus an estimated cost once `functions/src/usage/pricing.ts` is filled in. `learnerId` is the signed-in user's uid, and a per-user daily cap (`usageDaily`) guards cost.
+
+## 7. Before release
+
+- Play internal testing build.
+- Account deletion and a privacy policy. Check Google Play's current requirements.
+- Check Google Play's billing rules before building Pro.
 
 # Should Have
 
@@ -205,6 +260,23 @@ Future improvement:
 # Could Have
 
 These are useful experiments or analytics once the product has real usage data.
+
+## Later exercise ideas
+
+- **Lesson (read-only):** a short lesson to read, with nothing to answer. Unlike Teach Me, the learner doesn't ask for it: the app offers it, for example before a skill they haven't met yet. It can share the Teach Me layout and be saved to the journal. Decide whether it uses up one of the day's exercises.
+- **Daily word search (game):** find Italian words hidden in a grid, then say what each one means. A break from typing.
+  - One puzzle a day per level, shared by every learner at that level, and shown at most once a day.
+  - Build the grid in code, not with AI. The app only needs a list of words with their accepted meanings, so checking an answer can be free too.
+  - Generate it on the server once a day and store it, so everyone gets the same one.
+  - Keep it unhurried: no timer or leaderboard.
+  - Decide whether it moves any bars or is just for fun.
+- **New types for higher levels:** A2 can probably use the current types. B1 and up may need new ones for opinions, storytelling and register. Add them as each level needs them.
+- Listening-only mode for Rispondi and Dialogo.
+- Descrivi: settle whether a picture has one clear answer or several acceptable ones before generating images.
+
+## Level checkpoint
+
+- Add the mixed checkpoint from `ladder/A1.md` before moving up. The first version uses the bars alone.
 
 ## Unmapped learner errors
 
