@@ -10,6 +10,7 @@ import { AnswerEvaluator } from '../../domain/answer-evaluator';
 import { updateCompetencyProgress } from './update-competency-progress';
 import { updateLearnerError } from './update-learner-error';
 import { updateLearnerErrorSuccess } from './update-learning-error-success';
+import { applyReview, reviewPassed } from './review-outcome';
 import { ExerciseGenerationContext } from '../../domain/exercise-generation-context';
 
 export interface MasteryChange {
@@ -68,6 +69,19 @@ export class LearningService {
         evaluation: Evaluation,
     ): Promise<MasteryChange[]> {
         const changes: MasteryChange[] = [];
+        const { review } = exercise;
+        const isTarget = (error: { competencyId?: string; errorType: string }) =>
+            review !== undefined
+            && error.competencyId === review.competencyId
+            && error.errorType === review.errorType;
+
+        // Before the detected errors below, so making the mistake again resets it.
+        if (review) {
+            const target = await this.learnerErrorRepo.get(learnerId, review.competencyId, review.errorType);
+            if (target) {
+                await this.learnerErrorRepo.save(learnerId, applyReview(target, reviewPassed(evaluation, review)));
+            }
+        }
 
         for (const competencyEvaluation of evaluation.competencyEvaluations) {
             const existing = await this.competencyProgressRepo.get(
@@ -106,6 +120,10 @@ export class LearningService {
                     );
 
                 for (const learnerError of learnerErrors) {
+                    if (isTarget(learnerError)) {
+                        continue;
+                    }
+
                     const errorDetectedAgain =
                         evaluation.detectedErrors.some(
                             detectedError =>
@@ -144,6 +162,7 @@ export class LearningService {
             const updated = updateLearnerError(
                 detectedError,
                 existing,
+                exercise.type,
             );
 
             await this.learnerErrorRepo.save(

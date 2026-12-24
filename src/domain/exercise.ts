@@ -7,6 +7,7 @@ import {
 
 
 import type { DailyExercises } from './day-summary';
+import type { ReviewTarget } from './review-target';
 
 export interface Exercise {
     id: string;
@@ -25,4 +26,6 @@ export interface Exercise {
     content?: unknown;
     /** The day's count once this exercise was generated, for the readout. */
     daily?: DailyExercises;
+    /** Set when this is a Ripasso: the old mistake it goes back to. */
+    review?: ReviewTarget;
 }

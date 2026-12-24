@@ -16,3 +16,4 @@ export * from './lesson';
 export * from './generate-lesson-request';
 
 export * from './day-summary';
+export * from './review-target';

@@ -17,6 +17,8 @@ import { selectCompetency } from '../../services/learning/select-competency';
 import { buildDifficultyCandidates } from '../../services/learning/build-difficulty-candidates';
 import { selectDifficulty } from '../../services/learning/select-difficulty';
 import { selectExerciseType } from '../../services/learning/select-exercise-type';
+import { reviewPassed } from '../../services/learning/review-outcome';
+import { reviewTypesFor, selectReview } from '../../services/learning/select-review';
 import { selectTopic } from '../../services/learning/select-topic';
 import type { MasteryChange } from '../../services/learning/learning-service';
 import { learningService } from '../../services/learning/learning-service-instance';
@@ -27,6 +29,7 @@ import { functionErrorMessage } from '../../services/exercise/function-error-mes
 import { lessonService } from '../../services/lesson/lesson-service-instance';
 import { reportError } from '../../services/monitoring/sentry';
 import { availableExerciseTypes, getExerciseModule } from '../../exercises/registry';
+import { PastMistake } from '../../components/exercises/past-mistake';
 import type { ReviewMeter } from '../../components/exercises/review';
 import { InstrumentShell, TeachMe } from '../../components/instrument';
 import type { KeyProps } from '../../components/instrument';
@@ -112,7 +115,9 @@ export const HomeScreen = ({ learner, onSignOut }: Props) => {
                 errorRepo.getByLearner(learner.id),
             ]);
 
-            const competencyId = selectCompetency(
+            // Now and then, go back to an old mistake (Ripasso).
+            const review = selectReview(learnerErrors, competencies.map(item => item.id), todayKey());
+            const competencyId = review?.competencyId ?? selectCompetency(
                 buildCompetencyCandidates(competencies, progress, learnerErrors),
             );
             const competency = competencies.find(item => item.id === competencyId);
@@ -129,11 +134,20 @@ export const HomeScreen = ({ learner, onSignOut }: Props) => {
 
             const generated = await learningService.generateExercise(
                 learner.currentLevel,
-                selectExerciseType(availableExerciseTypes),
+                selectExerciseType(review ? reviewTypesFor(review) : availableExerciseTypes),
                 difficulty,
                 {
                     competencies: [competency],
                     topic: selectTopic(topics),
+                    ...(review ? {
+                        review: {
+                            competencyId: review.competencyId,
+                            errorType: review.errorType,
+                            learnerForm: review.learnerForm,
+                            correctedForm: review.correctedForm,
+                            explanation: review.explanation,
+                        },
+                    } : {}),
                 },
             );
 
@@ -488,7 +502,8 @@ export const HomeScreen = ({ learner, onSignOut }: Props) => {
             level={learner.currentLevel}
             status={daily ? dailyReadout(daily) : reviewing ? 'REVIEW' : undefined}
             onStatus={daily ? () => setShowScore(true) : undefined}
-            channel={exercise?.type}
+            // A Ripasso is only revealed afterwards, so it's a fair test.
+            channel={reviewing && exercise?.review ? 'review' : exercise?.type}
             keys={keys}
             focused={focused}
             onProgress={() => void openMixer()}
@@ -513,7 +528,15 @@ export const HomeScreen = ({ learner, onSignOut }: Props) => {
                         <TeachMe onPress={() => void openLesson()} disabled={submitting || transitioning} />
                     )}
                     {reviewing ? (
-                        <module.Review content={content} answer={answer} result={result} meters={meters} />
+                        <>
+                            {exercise.review && (
+                                <PastMistake
+                                    target={exercise.review}
+                                    passed={assisted ? null : reviewPassed(module.toEvaluation(result), exercise.review)}
+                                />
+                            )}
+                            <module.Review content={content} answer={answer} result={result} meters={meters} />
+                        </>
                     ) : (
                         <module.View
                             key={exercise.id}

@@ -24,6 +24,7 @@ import { AI_MODEL } from './ai-model';
 import { recordUsage } from './usage/record-usage';
 import { getExerciseDefinition } from './exercises/registry';
 import { exerciseGenerationPrompt } from './prompts/exercise-generation';
+import { reviewTargetPrompt } from './prompts/review-target';
 
 const openAiApiKey =
     defineSecret('OPENAI_API_KEY');
@@ -83,6 +84,7 @@ export const generateExercise = onCall(
                     instructions: [
                         exerciseGenerationPrompt,
                         ...generation.prompts,
+                        ...(request.data?.reviewTarget ? [reviewTargetPrompt] : []),
                         ...(lengthRule ? [lengthRule] : []),
                         ...extra,
                     ].join('\n\n'),
