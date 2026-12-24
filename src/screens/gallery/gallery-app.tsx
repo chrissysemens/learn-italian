@@ -12,6 +12,7 @@ import {
     sampleReview,
     sampleTranslateEnIt,
     sampleTranslateItEn,
+    sampleWords,
 } from '../../data/mock/ui-samples';
 import { DescribeExercise } from '../../components/exercises/describe';
 import { RespondExercise } from '../../components/exercises/respond';
@@ -21,9 +22,12 @@ import { InstrumentShell } from '../../components/instrument';
 import type { KeyProps } from '../../components/instrument';
 import { colours } from '../../theme/colours';
 import { useAppFonts } from '../../theme/fonts';
+import { buildWordSearch, pickWords, WORDS_PER_PUZZLE } from '../../services/word-search/build-word-search';
 import { MixerScreen } from '../mixer/mixer';
+import { WordSearchScreen } from '../word-search/word-search';
 
-const PAGES: { channel: ExerciseType | 'mixer' }[] = [
+const PAGES: { channel: ExerciseType | 'mixer' | 'word_search' }[] = [
+    { channel: 'word_search' },
     { channel: 'translate_en_it' },
     { channel: 'translate_it_en' },
     { channel: 'respond' },
@@ -32,10 +36,15 @@ const PAGES: { channel: ExerciseType | 'mixer' }[] = [
     { channel: 'mixer' },
 ];
 
+const REVIEW_PAGE = PAGES.findIndex(page => page.channel === 'review');
+
+const newPuzzle = () => buildWordSearch(pickWords(sampleWords, WORDS_PER_PUZZLE));
+
 /**
  * UI gallery: every exercise component with sample content, no Firebase needed.
  * Enable with EXPO_PUBLIC_UI_GALLERY=true (see index.ts).
- * SKIP / ENTER step through the pages; the meter icon opens the mixer.
+ * Opens on the word search; BACK or DONE moves on. SKIP / ENTER step through
+ * the other pages; the meter icon opens the mixer and the menu returns to the start.
  */
 export const GalleryApp = () => {
     const [fontsLoaded] = useAppFonts();
@@ -54,6 +63,7 @@ const Gallery = () => {
     const [page, setPage] = useState(0);
     const [value, setValue] = useState('');
     const [focused, setFocused] = useState(false);
+    const [puzzle, setPuzzle] = useState(newPuzzle);
 
     const go = (next: number) => {
         setValue('');
@@ -63,6 +73,20 @@ const Gallery = () => {
 
     const { channel } = PAGES[page];
     const status = `${String(page + 1).padStart(2, '0')} / ${String(PAGES.length).padStart(2, '0')}`;
+
+    if (channel === 'word_search') {
+        return (
+            <WordSearchScreen
+                level="A1"
+                puzzle={puzzle}
+                onClose={() => {
+                    // A fresh grid next time round.
+                    setPuzzle(newPuzzle());
+                    go(page + 1);
+                }}
+            />
+        );
+    }
 
     if (channel === 'mixer') {
         return (
@@ -84,13 +108,13 @@ const Gallery = () => {
         : [
             { label: 'LEARN', glyph: '?', hint: 'Explain the grammar', onPress: () => {} },
             { label: 'SKIP', glyph: '↷', hint: 'Skip this exercise', onPress: () => go(page + 1) },
-            { label: 'ENTER', glyph: '⏎', hint: 'Submit your answer', onPress: () => go(4), hot: true },
+            { label: 'ENTER', glyph: '⏎', hint: 'Submit your answer', onPress: () => go(REVIEW_PAGE), hot: true },
         ];
 
     const field = {
         value,
         onChange: setValue,
-        onSubmit: () => go(4),
+        onSubmit: () => go(REVIEW_PAGE),
         onFocusChange: setFocused,
     };
 

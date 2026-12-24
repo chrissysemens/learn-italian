@@ -1,6 +1,7 @@
 import type { DescribeContent } from '../../components/exercises/describe';
 import type { RespondContent } from '../../components/exercises/respond';
 import type { ReviewMark, ReviewMeter } from '../../components/exercises/review';
+import type { WordSearchWord } from '../../domain/word-search';
 
 /** Sample content for the UI gallery (EXPO_PUBLIC_UI_GALLERY=true). Not used by the live app. */
 
@@ -63,4 +64,34 @@ export const sampleProgress = [
     { competencyId: 'a1-noun-gender', mastery: 0.61 },
     { competencyId: 'a1-noun-number', mastery: 0.55 },
     { competencyId: 'a1-adjective-gender-agreement', mastery: 0.35 },
+];
+
+/** A1 words for the word search. The gallery picks five at random each time. */
+export const sampleWords: WordSearchWord[] = [
+    { italian: 'casa', meanings: ['house', 'home'] },
+    { italian: 'libro', meanings: ['book'] },
+    { italian: 'acqua', meanings: ['water'] },
+    { italian: 'pane', meanings: ['bread'] },
+    { italian: 'caffè', meanings: ['coffee', 'café', 'coffee shop'] },
+    { italian: 'scuola', meanings: ['school'] },
+    { italian: 'treno', meanings: ['train'] },
+    { italian: 'amico', meanings: ['friend'] },
+    { italian: 'latte', meanings: ['milk'] },
+    { italian: 'mela', meanings: ['apple'] },
+    { italian: 'giorno', meanings: ['day'] },
+    { italian: 'strada', meanings: ['street', 'road'] },
+    { italian: 'chiave', meanings: ['key'] },
+    { italian: 'fratello', meanings: ['brother'] },
+    { italian: 'sorella', meanings: ['sister'] },
+    { italian: 'finestra', meanings: ['window'] },
+    { italian: 'città', meanings: ['city', 'town'] },
+    { italian: 'mercato', meanings: ['market'] },
+    { italian: 'mangiare', meanings: ['to eat', 'eating'] },
+    { italian: 'parlare', meanings: ['to speak', 'to talk', 'speaking', 'talking'] },
+    { italian: 'dormire', meanings: ['to sleep', 'sleeping'] },
+    { italian: 'bello', meanings: ['beautiful', 'lovely', 'nice', 'handsome'] },
+    { italian: 'grande', meanings: ['big', 'large', 'great'] },
+    { italian: 'oggi', meanings: ['today'] },
+    { italian: 'domani', meanings: ['tomorrow'] },
+    { italian: 'sempre', meanings: ['always'] },
 ];
