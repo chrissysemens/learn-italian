@@ -74,6 +74,15 @@ export type {
     ConversationTurn,
 } from './schemas/conversation-schemas';
 
+// Teach Me lessons
+export {
+    lessonContentSchema,
+} from './schemas/lesson-content-schema';
+
+export type {
+    LessonContent,
+} from './schemas/lesson-content-schema';
+
 // Exercise evaluation
 export {
     completeEvaluationSchema,

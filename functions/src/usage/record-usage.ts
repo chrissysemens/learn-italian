@@ -14,7 +14,7 @@ interface ResponseUsage {
 }
 
 export interface UsageContext {
-    stage: 'generate' | 'evaluate' | 'converse';
+    stage: 'generate' | 'evaluate' | 'converse' | 'teach';
     model: string;
     /** The signed-in user's uid. */
     learnerId: string;

@@ -1,11 +1,6 @@
-import {
-  Competency,
-  Exercise,
-  Topic,
-} from '.';
+import type { Competency, Exercise } from '.';
 
 export interface GenerateLessonRequest {
   exercise: Exercise;
   competencies: Competency[];
-  topic: Topic;
 }

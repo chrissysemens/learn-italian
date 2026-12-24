@@ -7,7 +7,7 @@ import {
     Text,
 } from 'react-native';
 
-import { Learner, Exercise, CompetencyProgress } from '../../domain';
+import { Learner, Exercise, CompetencyProgress, Lesson, NewLesson } from '../../domain';
 import { getCompetencies, getTopics } from '../../curriculum/curriculum';
 import { FsCompetencyProgressRepo } from '../../data/firestore/fs-comptency-progress-repo';
 import { FsLearnerErrorRepo } from '../../data/firestore/fs-learner-error-repo';
@@ -20,14 +20,16 @@ import { selectTopic } from '../../services/learning/select-topic';
 import { learningService } from '../../services/learning/learning-service-instance';
 import { FirebaseExerciseEvaluator } from '../../services/exercise/firebase-exercise-evaluator';
 import { functionErrorMessage } from '../../services/exercise/function-error-message';
+import { lessonService } from '../../services/lesson/lesson-service-instance';
 import { reportError } from '../../services/monitoring/sentry';
 import { availableExerciseTypes, getExerciseModule } from '../../exercises/registry';
 import type { ReviewMeter } from '../../components/exercises/review';
-import { InstrumentShell } from '../../components/instrument';
+import { InstrumentShell, TeachMe } from '../../components/instrument';
 import type { KeyProps } from '../../components/instrument';
 import { Loading } from '../../components/loading';
 import { colours } from '../../theme/colours';
 import { typography } from '../../theme/typography';
+import { LessonScreen } from '../lesson/lesson';
 import { MixerScreen } from '../mixer/mixer';
 import { WelcomeScreen } from '../welcome/welcome';
 
@@ -61,6 +63,16 @@ export const HomeScreen = ({ learner, onSignOut }: Props) => {
     const [mixerProgress, setMixerProgress] = useState<CompetencyProgress[]>([]);
     const [exerciseRevision, setExerciseRevision] = useState(0);
 
+    const [showLesson, setShowLesson] = useState(false);
+    /** The current exercise's lesson. Reopening it doesn't write a new one. */
+    const [lesson, setLesson] = useState<NewLesson | Lesson | null>(null);
+    const [lessonError, setLessonError] = useState<string | null>(null);
+    /** The learner has read a lesson for this exercise, so the attempt doesn't move the bars. */
+    const [assisted, setAssisted] = useState(false);
+
+    /** Id of the exercise a lesson is being written for, if any. */
+    const lessonInProgress = useRef<string | null>(null);
+    const currentExerciseId = useRef<string | null>(null);
     const generationInProgress = useRef(false);
     const submissionInProgress = useRef(false);
     const exerciseOpacity = useRef(new Animated.Value(1)).current;
@@ -119,6 +131,10 @@ export const HomeScreen = ({ learner, onSignOut }: Props) => {
             setResult(null);
             setMeters([]);
             setFocused(false);
+            setLesson(null);
+            setLessonError(null);
+            setAssisted(false);
+            currentExerciseId.current = generated.id;
             setExerciseRevision(revision => revision + 1);
             setExercise(generated);
         } catch (err) {
@@ -135,6 +151,46 @@ export const HomeScreen = ({ learner, onSignOut }: Props) => {
     useEffect(() => {
         void generateExercise();
     }, [generateExercise]);
+
+    // Assisted from the moment a lesson is actually on screen.
+    useEffect(() => {
+        if (showLesson && lesson) setAssisted(true);
+    }, [showLesson, lesson]);
+
+    const openLesson = async () => {
+        if (!exercise) return;
+        Keyboard.dismiss();
+        setFocused(false);
+        setShowLesson(true);
+        if (lesson || lessonInProgress.current === exercise.id) return;
+
+        lessonInProgress.current = exercise.id;
+        setLessonError(null);
+        // The learner may move on while the lesson is being written.
+        const isCurrent = () => currentExerciseId.current === exercise.id;
+
+        try {
+            const written = await lessonService.generate(
+                exercise,
+                getCompetencies(exercise.level).filter(item => exercise.competencyIds.includes(item.id)),
+            );
+            if (isCurrent()) setLesson(written);
+
+            try {
+                const saved = await lessonService.save(learner.id, written);
+                if (isCurrent()) setLesson(saved);
+            } catch (err) {
+                console.error('Saving lesson failed', err);
+                reportError(err, { stage: 'save-lesson', type: exercise.type });
+            }
+        } catch (err) {
+            console.error('Lesson failed', err);
+            reportError(err, { stage: 'teach', type: exercise.type });
+            if (isCurrent()) setLessonError(functionErrorMessage(err, 'teach'));
+        } finally {
+            if (lessonInProgress.current === exercise.id) lessonInProgress.current = null;
+        }
+    };
 
     /**
      * Applies an evaluation to the learner model (mastery, learner errors) and
@@ -214,7 +270,8 @@ export const HomeScreen = ({ learner, onSignOut }: Props) => {
 
         try {
             const evaluation = await evaluator.evaluate(module, exercise, submitted);
-            setMeters(await recordProgress(exercise, evaluation));
+            // After a lesson, the learner gets feedback but the bars stay put (docs/progression.md).
+            setMeters(assisted ? [] : await recordProgress(exercise, evaluation));
             setResult(evaluation);
         } catch (err) {
             console.error('EVALUATION FAILED', err);
@@ -283,6 +340,19 @@ export const HomeScreen = ({ learner, onSignOut }: Props) => {
         );
     }
 
+    if (showLesson && exercise) {
+        return (
+            <LessonScreen
+                level={learner.currentLevel}
+                lesson={lesson?.content ?? null}
+                sequence={lesson && 'sequence' in lesson ? lesson.sequence : undefined}
+                error={lessonError}
+                onRetry={() => void openLesson()}
+                onBack={() => setShowLesson(false)}
+            />
+        );
+    }
+
     if (generating || (!exercise && !error)) {
         return <Loading text="Preparing your exercise..." />;
     }
@@ -347,6 +417,9 @@ export const HomeScreen = ({ learner, onSignOut }: Props) => {
                     style={{ opacity: exerciseOpacity }}
                     pointerEvents={transitioning ? 'none' : 'auto'}
                 >
+                    {!reviewing && (
+                        <TeachMe onPress={() => void openLesson()} disabled={submitting || transitioning} />
+                    )}
                     {reviewing ? (
                         <module.Review content={content} answer={answer} result={result} meters={meters} />
                     ) : (

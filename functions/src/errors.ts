@@ -17,12 +17,19 @@ export const openAiClientOptions = {
 /** Thrown when the model returns nothing usable (refusal or unparsable output). */
 export class EmptyModelOutputError extends Error {}
 
+const failureMessages = {
+    generate: 'Exercise generation failed.',
+    evaluate: 'Exercise evaluation failed.',
+    converse: 'The conversation partner could not reply.',
+    teach: 'The lesson could not be written.',
+};
+
 /**
  * Logs the real cause with context and converts it into an HttpsError whose
  * code the app can act on. HttpsErrors thrown on purpose pass through as-is.
  */
 export const toHttpsError = (
-    stage: 'generate' | 'evaluate' | 'converse',
+    stage: 'generate' | 'evaluate' | 'converse' | 'teach',
     error: unknown,
     context: Record<string, unknown>,
 ): HttpsError => {
@@ -59,5 +66,5 @@ export const toHttpsError = (
     }
 
     console.error('UNEXPECTED ERROR', { stage, ...context, error });
-    return new HttpsError('internal', stage === 'generate' ? 'Exercise generation failed.' : stage === 'evaluate' ? 'Exercise evaluation failed.' : 'The conversation partner could not reply.');
+    return new HttpsError('internal', failureMessages[stage]);
 };

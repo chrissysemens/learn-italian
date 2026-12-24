@@ -109,14 +109,15 @@ This runs the Functions emulator only; Firestore still connects to your configur
 
 ### Firebase Functions
 
-The backend exports three callable functions from `functions/src/index.ts`:
+The backend exports callable functions from `functions/src/index.ts`:
 
 - `generateExercise`: generates an exercise of any registered type (`functions/src/exercises`).
 - `evaluateExercise`: marks a submitted answer and returns structured feedback.
 - `converseTurn`: writes the conversation partner's next line in Dialogo.
+- `teachExercise`: writes a Teach Me lesson for the exercise on screen, without giving the answer.
 - `requestEmailCode` / `verifyEmailCode`: email OTP sign-in. These are the only functions that don't require a signed-in user.
 
-The three AI functions require a signed-in user and count towards the per-user daily limit.
+The four AI functions require a signed-in user and count towards the per-user daily limit.
 
 Prompts live in `functions/src/prompts`; shared types and response schemas live in `shared`.
 
@@ -268,6 +269,8 @@ The current data model uses:
 learners/{uid}
 learners/{uid}/competencyProgress/{competencyId}
 learners/{uid}/errors/{competencyId}__{errorType}
+learners/{uid}/lessons/{autoId}
+learners/{uid}/counters/lessons
 aiUsage/{autoId}
 usageDaily/{uid}_{yyyy-mm-dd}
 emailOtp/{sha256(email)}

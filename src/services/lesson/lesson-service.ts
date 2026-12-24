@@ -1,14 +1,5 @@
-import {
-  Competency,
-  Exercise,
-  Lesson,
-  Topic,
-} from '../../domain';
-
-import {
-  LessonGenerator,
-  LessonRepo,
-} from '../../interfaces';
+import type { Competency, Exercise, Lesson, NewLesson } from '../../domain';
+import type { LessonGenerator, LessonRepo } from '../../interfaces';
 
 export class LessonService {
   constructor(
@@ -16,22 +7,15 @@ export class LessonService {
     private readonly lessonRepo: LessonRepo,
   ) {}
 
-  async createLesson(
-    learnerId: string,
-    exercise: Exercise,
-    competencies: Competency[],
-    topic: Topic,
-  ): Promise<Lesson> {
-    const newLesson =
-      await this.lessonGenerator.generate({
-        exercise,
-        competencies,
-        topic,
-      });
+  generate(exercise: Exercise, competencies: Competency[]): Promise<NewLesson> {
+    return this.lessonGenerator.generate({ exercise, competencies });
+  }
 
-    return this.lessonRepo.create(
-      learnerId,
-      newLesson,
-    );
+  /**
+   * Adds a lesson to the learner's journal. Separate from generate(), so the
+   * learner can read a lesson even if saving it fails.
+   */
+  save(learnerId: string, lesson: NewLesson): Promise<Lesson> {
+    return this.lessonRepo.create(learnerId, lesson);
   }
 }
