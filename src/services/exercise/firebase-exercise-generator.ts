@@ -20,6 +20,7 @@ export class FirebaseExerciseGenerator
     async generate(
         request: GenerateExerciseRequest,
     ): Promise<Exercise> {
+        const { review } = request.context;
         const input = {
             level: request.level,
             type: request.type,
@@ -36,6 +37,13 @@ export class FirebaseExerciseGenerator
                 id: request.context.topic.id,
                 name: request.context.topic.name,
             },
+            ...(review ? {
+                reviewTarget: {
+                    learnerForm: review.learnerForm,
+                    correctedForm: review.correctedForm,
+                    explanation: review.explanation,
+                },
+            } : {}),
         };
 
         const generateExercise =
@@ -74,6 +82,7 @@ export class FirebaseExerciseGenerator
             type: request.type,
             prompt: module.promptOf(content),
             content,
+            ...(review ? { review } : {}),
             ...(daily.success ? { daily: daily.data } : {}),
         };
     }

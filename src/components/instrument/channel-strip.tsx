@@ -12,7 +12,7 @@ export const CHANNELS: { type: ExerciseType; label: string; gloss: string }[] = 
     { type: 'describe', label: 'DESCRIVI', gloss: 'describe the picture' },
     { type: 'complete', label: 'COMPLETA', gloss: 'fill the gaps' },
     { type: 'conversation', label: 'DIALOGO', gloss: 'conversation' },
-    { type: 'review', label: 'RIPASSO', gloss: 'review' },
+    { type: 'review', label: 'RIPASSO', gloss: 'back to an old mistake' },
 ];
 
 interface Props {
