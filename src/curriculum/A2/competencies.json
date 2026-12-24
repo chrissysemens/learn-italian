@@ -329,6 +329,20 @@
         ]
     },
     {
+        "id": "a2-polite-conditional",
+        "level": "A2",
+        "category": "grammar",
+        "name": "Polite requests: vorrei and potrei",
+        "description": "Use vorrei, vorremmo, potrei, potrebbe and mi piacerebbe to order, ask politely and say what someone would like, as set phrases rather than the full conditional.",
+        "tags": [
+            "verbs",
+            "conditional",
+            "polite",
+            "requests",
+            "register"
+        ]
+    },
+    {
         "id": "a2-stare-gerundio",
         "level": "A2",
         "category": "grammar",
