@@ -79,20 +79,23 @@ These are medians of 25 runs, and only a rough guide: real evaluations give part
 
 If real use turns out slower, change how skills are chosen first. Exercises are currently picked almost evenly, so finished skills keep coming up. Favouring bars below 80 cut the 85% case from 113 days to 84.
 
+**Now built:** skills at 80 or above come up about a third as often. Simulated again with the real code and one skill per exercise, A1 takes about 64 practice days at 95% right, 87 at 85% and 128 at 75%.
+
 ## Moving back
 
-**Offer, never force.** If a learner clearly struggles for several practice days after moving up, ask whether they'd like to top up the previous level for a bit. They can also switch level themselves at any time. Bars for every level are kept.
+**Offer, never force.** Struggling a little is part of learning, so this should be rare. It's the reverse of moving up: when **every bar is under 20 for 5 practice days in a row**, ask whether they'd like to go over the previous level again.
+
+- **Only skills tried at least 5 times count, and there must be at least 5 of them.** New bars start at 0 and take several right answers to reach 20. Counting every bar that's been touched would offer a move back to 12% of learners who get 85% right, and 39% of those who get 70%. With this guard it's about 0% and 1%, against about 40% of those who get half right and 98% of those who get 30% (simulated over 40 days at 12 exercises a day).
+- After "no thanks" or "not yet", don't ask again for 14 days.
+- Learners can switch level themselves at any time from the menu, including ahead. Bars for every level are kept.
 
 ## Needed before this can ship
 
-- **An A2 curriculum.** Only A1 has competencies and topics, so there's nothing to move up to yet.
 - **Keep the current exercise.** The app generates a new exercise every time it opens. Once exercises are counted, reopening the app would use one up. Save the unfinished exercise and restore it.
 - **Model prices** in `functions/src/usage/pricing.ts`, to work out cost per exercise.
 
 ## Still to decide
 
-- What replaces START SESSION on the mixer. One idea is "PRACTISE THIS" for a chosen weak skill.
-- What counts as "clearly struggling" after moving up.
 - The final free and Pro numbers, and the price.
 
 ## Build order

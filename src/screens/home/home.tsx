@@ -1,19 +1,20 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
-    Alert,
     Animated,
     Keyboard,
     StyleSheet,
     Text,
 } from 'react-native';
 
-import type { ExerciseType } from '../../../types';
-import { Learner, Exercise, CompetencyProgress, DailyExercises, Lesson, NewLesson, todayKey } from '../../domain';
-import { getCompetencies, getTopics } from '../../curriculum/curriculum';
+import type { CefrLevel, ExerciseType } from '../../../types';
+import { Learner, Exercise, CompetencyProgress, DailyExercises, Lesson, NewLesson, EMPTY_LEVEL_PROGRESS, LevelOffer, todayKey } from '../../domain';
+import { availableLevels, getCompetencies, getTopics, levelAbove, levelBelow } from '../../curriculum/curriculum';
 import { FsCompetencyProgressRepo } from '../../data/firestore/fs-comptency-progress-repo';
 import { FsDayRepo } from '../../data/firestore/fs-day-repo';
+import { FsLevelRepo } from '../../data/firestore/fs-level-repo';
 import { FsLearnerErrorRepo } from '../../data/firestore/fs-learner-error-repo';
 import { buildCompetencyCandidates } from '../../services/learning/build-competency-candiates';
+import { declineOffer, levelOffer, recordPractice } from '../../services/learning/level-progress';
 import { selectCompetency } from '../../services/learning/select-competency';
 import { buildDifficultyCandidates } from '../../services/learning/build-difficulty-candidates';
 import { selectDifficulty } from '../../services/learning/select-difficulty';
@@ -37,6 +38,8 @@ import type { KeyProps } from '../../components/instrument';
 import { Loading } from '../../components/loading';
 import { colours } from '../../theme/colours';
 import { typography } from '../../theme/typography';
+import { LevelOfferScreen } from '../level-offer/level-offer';
+import { MenuScreen } from '../menu/menu';
 import { JournalScreen } from '../journal/journal';
 import { LessonScreen } from '../lesson/lesson';
 import { MixerScreen } from '../mixer/mixer';
@@ -46,18 +49,21 @@ import { WelcomeScreen } from '../welcome/welcome';
 interface Props {
     learner: Learner;
     onSignOut: () => void;
+    /** Saves the new level, then restarts this screen at it. */
+    onLevelChange: (level: CefrLevel) => Promise<void>;
 }
 
 const progressRepo = new FsCompetencyProgressRepo();
 const errorRepo = new FsLearnerErrorRepo();
 const dayRepo = new FsDayRepo();
+const levelRepo = new FsLevelRepo();
 const evaluator = new FirebaseExerciseEvaluator();
 
 /**
  * The practice loop: generate → answer → evaluate → review → next.
  * Everything type-specific comes from the exercise module (src/exercises).
  */
-export const HomeScreen = ({ learner, onSignOut }: Props) => {
+export const HomeScreen = ({ learner, onSignOut, onLevelChange }: Props) => {
     const [exercise, setExercise] = useState<Exercise | null>(null);
     const [answer, setAnswer] = useState<unknown>(null);
     const [result, setResult] = useState<unknown>(null);
@@ -78,6 +84,12 @@ export const HomeScreen = ({ learner, onSignOut }: Props) => {
     /** Set when the server says today's exercises are used up. */
     const [reachedLimit, setReachedLimit] = useState<DailyExercises | null>(null);
     const [showJournal, setShowJournal] = useState(false);
+    /** A move up or back to suggest at the next NEXT. */
+    const [offer, setOffer] = useState<LevelOffer | null>(null);
+    const [showMenu, setShowMenu] = useState(false);
+    const [showOffer, setShowOffer] = useState(false);
+    const [changingLevel, setChangingLevel] = useState(false);
+    const [levelError, setLevelError] = useState<string | null>(null);
     const [showLesson, setShowLesson] = useState(false);
     /** The current exercise's lesson. Reopening it doesn't write a new one. */
     const [lesson, setLesson] = useState<NewLesson | Lesson | null>(null);
@@ -304,6 +316,56 @@ export const HomeScreen = ({ learner, onSignOut }: Props) => {
         delta: change.after - change.before,
     });
 
+    /** Counts today towards moving up or back a level. A failure here never blocks the review. */
+    const recordLevel = async () => {
+        const level = learner.currentLevel;
+        try {
+            const [previous, progress] = await Promise.all([
+                levelRepo.get(learner.id, level),
+                progressRepo.getByLearner(learner.id),
+            ]);
+            const updated = recordPractice(previous, todayKey(), getCompetencies(level).map(item => item.id), progress);
+            await levelRepo.save(learner.id, level, updated);
+            setOffer(levelOffer(updated, todayKey(), {
+                canMoveUp: levelAbove(level) !== null,
+                canMoveBack: levelBelow(level) !== null,
+            }));
+        } catch (err) {
+            console.error('Recording level failed', err);
+            reportError(err, { stage: 'record-level' });
+        }
+    };
+
+    const moveTo = async (level: CefrLevel) => {
+        if (changingLevel) return;
+        setChangingLevel(true);
+        setLevelError(null);
+        try {
+            // Days counted on an earlier visit don't carry over.
+            await levelRepo.save(learner.id, level, EMPTY_LEVEL_PROGRESS);
+            // Replaces this screen, so there's nothing to reset.
+            await onLevelChange(level);
+        } catch (err) {
+            console.error('Changing level failed', err);
+            reportError(err, { stage: 'change-level' });
+            setChangingLevel(false);
+            setLevelError("Couldn't change level. Check your connection and try again.");
+        }
+    };
+
+    const declineLevelOffer = () => {
+        const level = learner.currentLevel;
+        setOffer(null);
+        setShowOffer(false);
+        setLevelError(null);
+        levelRepo.get(learner.id, level)
+            .then(current => levelRepo.save(learner.id, level, declineOffer(current, todayKey())))
+            .catch(err => {
+                console.error('Saving level answer failed', err);
+                reportError(err, { stage: 'decline-level' });
+            });
+    };
+
     /** Adds this attempt to today's score. A failure here never blocks the review. */
     const recordDay = async (changes: MasteryChange[]) => {
         try {
@@ -370,6 +432,7 @@ export const HomeScreen = ({ learner, onSignOut }: Props) => {
             const changes = assisted ? [] : await recordProgress(exercise, evaluation);
             setMeters(changes.map(toMeter));
             void recordDay(changes);
+            void recordLevel();
             setResult(evaluation);
         } catch (err) {
             console.error('EVALUATION FAILED', err);
@@ -386,6 +449,10 @@ export const HomeScreen = ({ learner, onSignOut }: Props) => {
 
     const nextExercise = async () => {
         if (!exercise || result === null || generationInProgress.current || transitioning) return;
+        if (offer) {
+            setShowOffer(true);
+            return;
+        }
         if (finishedToday) {
             setShowScore(true);
             return;
@@ -427,24 +494,62 @@ export const HomeScreen = ({ learner, onSignOut }: Props) => {
         setShowMixer(true);
     };
 
-    if (showMixer) {
+    const offeredLevel = offer === 'up' ? levelAbove(learner.currentLevel) : levelBelow(learner.currentLevel);
+    if (showOffer && offer && offeredLevel) {
         return (
-            <MixerScreen
-                level={learner.currentLevel}
-                competencies={getCompetencies(learner.currentLevel)}
-                progress={mixerProgress}
-                onStart={() => setShowMixer(false)}
-                onClose={() => setShowMixer(false)}
+            <LevelOfferScreen
+                name={learner.firstName}
+                offer={offer}
+                from={learner.currentLevel}
+                to={offeredLevel}
+                busy={changingLevel}
+                error={levelError}
+                onAccept={() => void moveTo(offeredLevel)}
+                onDecline={declineLevelOffer}
             />
         );
     }
 
+    if (changingLevel) {
+        return <Loading text="Changing level..." />;
+    }
+
+    // Before the menu, so closing it goes back there.
     if (showWelcome) {
         return (
             <WelcomeScreen
                 name={learner.firstName}
                 keyLabel="BACK"
                 onDone={() => setShowWelcome(false)}
+            />
+        );
+    }
+
+    if (showMenu) {
+        return (
+            <MenuScreen
+                email={learner.email}
+                level={learner.currentLevel}
+                levels={availableLevels}
+                error={levelError}
+                onChangeLevel={level => void moveTo(level)}
+                onAbout={() => setShowWelcome(true)}
+                onSignOut={onSignOut}
+                onClose={() => {
+                    setLevelError(null);
+                    setShowMenu(false);
+                }}
+            />
+        );
+    }
+
+    if (showMixer) {
+        return (
+            <MixerScreen
+                level={learner.currentLevel}
+                competencies={getCompetencies(learner.currentLevel)}
+                progress={mixerProgress}
+                onClose={() => setShowMixer(false)}
             />
         );
     }
@@ -470,7 +575,8 @@ export const HomeScreen = ({ learner, onSignOut }: Props) => {
         return (
             <ScoreScreen
                 learnerId={learner.id}
-                competencies={getCompetencies(learner.currentLevel)}
+                // Every level, in case the learner changed level today.
+                competencies={availableLevels.flatMap(getCompetencies)}
                 daily={daily}
                 finished={finishedToday}
                 onClose={exercise ? () => setShowScore(false) : undefined}
@@ -495,15 +601,7 @@ export const HomeScreen = ({ learner, onSignOut }: Props) => {
         onStatus: daily ? () => setShowScore(true) : undefined,
         onProgress: () => void openMixer(),
         onJournal: () => setShowJournal(true),
-        onMenu: () => Alert.alert(
-            'Menu',
-            learner.email || undefined,
-            [
-                { text: 'Cancel', style: 'cancel' },
-                { text: 'About Percoso', onPress: () => setShowWelcome(true) },
-                { text: 'Sign out', style: 'destructive', onPress: onSignOut },
-            ],
-        ),
+        onMenu: () => setShowMenu(true),
     };
 
     if (module?.Screen && content !== null) {

@@ -103,7 +103,6 @@ const Gallery = () => {
                 level="A1"
                 competencies={getCompetencies('A1')}
                 progress={sampleProgress}
-                onStart={() => go(0)}
                 onClose={() => go(page - 1)}
             />
         );
