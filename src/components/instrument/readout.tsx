@@ -49,10 +49,12 @@ export const Readout = ({ level, status, onProgress, onJournal, onMenu }: Props)
                     accessibilityLabel="Learning journal"
                     hitSlop={{ top: 12, bottom: 12, left: 12, right: 8 }}
                     onPress={onJournal}
+                    style={styles.journalIcon}
                 >
-                    <Svg width={17} height={17} viewBox="0 0 24 24" fill="none" accessible={false}>
+                    {/* Cropped to the drawing, so it lines up with the tallest meter bar. */}
+                    <Svg width={14.7} height={12} viewBox="2 3.6 20 16.3" fill="none" accessible={false}>
                         <Path
-                            d="M12 6.5C10 5 7 4.5 3 4.5v13.5c4 0 7 .5 9 2 2-1.5 5-2 9-2V4.5c-4 0-7 .5-9 2Z M12 6.5V20"
+                            d="M12 6C10 5 7 4.5 3 4.5V18c4 0 7 .3 9 1 2-.7 5-1 9-1V4.5c-4 0-7 .5-9 1.5Z M12 6v13"
                             stroke={colours.text}
                             strokeWidth={1.8}
                             strokeLinejoin="round"
@@ -135,6 +137,10 @@ const styles = StyleSheet.create({
         fontFamily: typography.mono,
         fontSize: 11,
         letterSpacing: 1.2,
+    },
+    journalIcon: {
+        height: 14,
+        justifyContent: 'flex-end',
     },
     meterIcon: {
         flexDirection: 'row',
