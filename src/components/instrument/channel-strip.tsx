@@ -12,6 +12,7 @@ export const CHANNELS: { type: ExerciseType; label: string; gloss: string }[] = 
     { type: 'describe', label: 'DESCRIVI', gloss: 'describe the picture' },
     { type: 'complete', label: 'COMPLETA', gloss: 'fill the gaps' },
     { type: 'conversation', label: 'DIALOGO', gloss: 'conversation' },
+    { type: 'word_search', label: 'CERCAPAROLE', gloss: 'word search' },
     { type: 'review', label: 'RIPASSO', gloss: 'back to an old mistake' },
 ];
 

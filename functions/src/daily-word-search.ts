@@ -1,5 +1,6 @@
-import { buildWordSearch, pickWords, WORDS_PER_PUZZLE } from '@percoso/shared';
+import { buildWordSearch, pickWords, WORDS_PER_PUZZLE, wordSearchWordSchema } from '@percoso/shared';
 import type { WordSearchPuzzle, WordSearchWord } from '@percoso/shared';
+import { HttpsError } from 'firebase-functions/v2/https';
 import { onSchedule } from 'firebase-functions/v2/scheduler';
 import { z } from 'zod';
 
@@ -10,14 +11,17 @@ const TIME_ZONE = 'Europe/Rome';
 /** A word isn't used again until this many puzzles later. */
 const PUZZLES_BEFORE_REPEAT = 14;
 
-const wordListSchema = z.array(z.object({
-    italian: z.string().min(1),
-    meanings: z.array(z.string().min(1)).min(1),
-}));
+const wordListSchema = z.array(wordSearchWordSchema);
 
 /** Levels with a word list. The shared build copies them from src/curriculum. */
 const WORD_LISTS: Record<string, unknown> = {
     A1: require('@percoso/shared/dist/words/A1.json'),
+};
+
+/** Checks a level sent by the app, which becomes part of a database path. */
+export const wordSearchLevel = (level: unknown): string => {
+    if (typeof level === 'string' && Object.keys(WORD_LISTS).includes(level)) return level;
+    throw new HttpsError('failed-precondition', 'No word search for this level.', { reason: 'no-puzzle' });
 };
 
 /** One puzzle per level per day, shared by everyone: wordSearches/{level}/days/{yyyy-mm-dd}. */
@@ -25,6 +29,10 @@ interface StoredWordSearch extends WordSearchPuzzle {
     /** The day in Italy. */
     day: string;
 }
+
+const daysOf = (level: string) => adminDb().collection('wordSearches').doc(level).collection('days');
+
+export const wordSearchRef = (level: string, day: string) => daysOf(level).doc(day);
 
 /** yyyy-mm-dd in Italy. */
 export const italianDay = (date: Date): string => {
@@ -45,12 +53,11 @@ export const buildDailyPuzzle = (words: WordSearchWord[], recent: Set<string>): 
 
 /** Stores the day's puzzle, unless there already is one: it must never change under a learner. */
 export const createDailyPuzzle = async (level: string, day: string): Promise<'created' | 'exists'> => {
-    const days = adminDb().collection('wordSearches').doc(level).collection('days');
-    const ref = days.doc(day);
+    const ref = wordSearchRef(level, day);
     if ((await ref.get()).exists) return 'exists';
 
     const words = wordListSchema.parse(WORD_LISTS[level]);
-    const latest = await days.orderBy('day', 'desc').limit(PUZZLES_BEFORE_REPEAT).get();
+    const latest = await daysOf(level).orderBy('day', 'desc').limit(PUZZLES_BEFORE_REPEAT).get();
     const recent = new Set(latest.docs.flatMap(
         item => (item.data() as StoredWordSearch).words.map(word => word.italian),
     ));

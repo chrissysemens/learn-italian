@@ -20,3 +20,7 @@ export const dailyLimitReached = (error: unknown): DailyExercises | null => {
     const { day, used, limit } = parsed.data;
     return { day, used, limit };
 };
+
+/** The server has no word search to give: this learner has had today's, or there isn't one. */
+export const wordSearchUnavailable = (error: unknown): boolean =>
+    error instanceof FirebaseError && error.code === 'functions/failed-precondition';

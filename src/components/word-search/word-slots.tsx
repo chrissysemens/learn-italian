@@ -6,9 +6,10 @@ import { typography } from '../../theme/typography';
 
 interface Props {
     words: PlacedWord[];
-    found: PlacedWord[];
+    /** Italian words already found. */
+    found: string[];
     /** Words whose first letter has been given away. */
-    hinted: PlacedWord[];
+    hinted: string[];
 }
 
 /** One line per hidden word: a dot per letter until it's found, then its meaning. */
@@ -16,7 +17,7 @@ export const WordSlots = ({ words, found, hinted }: Props) => (
     <View style={styles.list}>
         {words.map(word => {
             const length = word.cells.length;
-            if (found.includes(word)) {
+            if (found.includes(word.italian)) {
                 return (
                     <Text key={word.italian} style={styles.found}>
                         {word.italian}
@@ -25,7 +26,7 @@ export const WordSlots = ({ words, found, hinted }: Props) => (
                 );
             }
 
-            const first = hinted.includes(word) ? word.italian[0].toUpperCase() : null;
+            const first = hinted.includes(word.italian) ? word.italian[0].toUpperCase() : null;
             return (
                 <Text
                     key={word.italian}

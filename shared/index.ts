@@ -120,6 +120,11 @@ export {
     matchSelection,
 } from './word-search/check-word-search';
 
+export {
+    wordSearchPuzzleSchema,
+    wordSearchWordSchema,
+} from './word-search/types';
+
 export type {
     PlacedWord,
     WordSearchPuzzle,

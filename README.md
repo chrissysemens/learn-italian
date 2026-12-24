@@ -196,8 +196,7 @@ the emulator or an OpenAI key:
 EXPO_PUBLIC_UI_GALLERY=true npm start
 ```
 
-It opens on the word search; BACK or DONE moves on. SKIP and ENTER step through
-the other pages, the meter icon opens the progress mixer, and the menu icon goes
+It opens on the word search. SKIP, ENTER and NEXT step through the pages, the meter icon opens the progress mixer, and the menu icon goes
 back to the word search with a new grid. Sample content lives in `src/data/mock/ui-samples.ts`.
 
 ### Error reporting (Sentry)
