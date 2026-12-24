@@ -8,7 +8,7 @@ export interface Learner {
   currentLevel: CefrLevel;
 
   createdAt: string;
-  /** When the learner dismissed the welcome card. Unset: show it. */
+  /** When the learner finished the welcome card and chose a level. Unset: show them. */
   welcomedAt?: string;
   lastActiveAt?: string;
 }
