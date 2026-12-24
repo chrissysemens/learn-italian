@@ -2,24 +2,23 @@ Last reviewed 2026-12-24. Progression (the day, Teach Me, moving up and back) is
 
 # Next Up
 
-In order:
+Agreed with the founder on 2026-12-24. The first progression list (welcome card, Teach Me, journal, daily count, Ripasso, levels) is built; see Done.
 
-1. **Welcome card** on first sign-in, reopenable from the menu.
-2. **Teach Me and the journal** (section 4). Built; keep checking that lessons never give the answer away.
-3. **Keep the current exercise** when the app closes. Built, saved on the device.
-4. **Daily exercise count and score screen** (section 6). Built for the free tier; still to do: Pro, and the Pro offer on the score screen.
-5. **Ripasso.** Built: about one exercise in four goes back to an old mistake, on a later day. Two correct Ripasso exercises resolve it.
-6. **Moving up and back a level.** Built, between A1 and A2 (`src/services/learning/level-progress.ts`). To add a level, add its curriculum and list it in `availableLevels`.
+1. **Test with an Italian speaker (from 2026-12-26).** Do about 30 exercises, some with deliberate mistakes. Note unnatural sentences, wrong corrections and unfair marks. Check the A1 and A2 word lists and the A2 skills too.
+2. **Say that AI is used, and let learners report mistakes** (section 3).
+3. **Shorten the time to finish a level** (section 5).
+4. **Spending dashboard** (section 6).
+5. **Try it with 3 to 5 other people**, and watch where they get stuck.
 
 Small jobs to fit in between:
 
 - Before launch, bring the free daily limit down from its testing value of 50 (`functions/src/usage/daily-exercises.ts`).
 - Fill in the `gpt-6-luna` prices in `functions/src/usage/pricing.ts`. Until then, no cost per exercise is recorded.
 - Go through the `npm audit` findings in the app and in `functions`.
-- Admin page for AI spend and learners.
 
 # Done
 
+- Welcome card, Teach Me and the journal, resuming an unfinished exercise, the daily count and score screen, Ripasso, the daily word search, and moving between A1 and A2. Still to watch: that lessons never give the answer away.
 - Exercise types: Completa, translation both ways, Rispondi (on-device speech) and Dialogo. Adding a type is described in the README.
 - Sign-in with Google or an emailed code, a one-time name step, and sign-out.
 - Firestore rules: learners can only reach their own data. AI functions require sign-in and have a daily call cap.
@@ -102,14 +101,13 @@ Populate competency-specific `errorRules` for the A1 curriculum. So far only `a1
 
 ### Mixer
 
-- START SESSION does nothing, and there are no sessions any more. Decide what replaces it, for example "PRACTISE THIS" for a chosen weak skill.
-- Update the "next session" wording to match.
+- Perhaps add "PRACTISE THIS" for a chosen weak skill.
 - Long names are cut off ("PRESENT TENSE: -…").
 - Make the difference between "—" (not tried) and "0" clear.
 
 ### Which skills come up
 
-- Exercises are picked almost evenly, so finished skills keep coming back. Favour bars below 80, and keep a few finished skills in the mix as revision. Build this with moving up a level (`select-competency.ts`, `build-competency-candiates.ts`).
+- Done: skills at 80 or above come up about a third as often (`build-competency-candiates.ts`).
 
 ### Conversation (Dialogo) partner behaviour by level
 
@@ -129,6 +127,18 @@ Further up the ladder:
 - Allow multiple independently highlighted errors in one answer.
 - Validate that `answer.slice(range.start, range.end)` matches `learnerForm`.
 - For an entirely incorrect/non-responsive answer, show answer-level feedback rather than artificially annotating every word.
+
+### AI notice and reporting mistakes
+
+The AI writes the exercises and marks the answers, so some will be wrong. Say so openly, and make it easy to tell us.
+
+- **Notice:** say that exercises, feedback and lessons are written by AI and can contain mistakes. Put it on the welcome card and About, and a short line near the review. The website and store listing should say it too.
+- **Report:** a small "Something wrong?" on the review, the lesson and the word search. Offer a few reasons (the Italian is wrong, my answer was right, the explanation is wrong, something else) and an optional note.
+- Save the whole exercise with each report: content, answer, evaluation, level, skill, type and model. Otherwise it can't be looked into.
+- A reported mark shouldn't count against the learner. Decide whether to undo its change to the bars straight away or after someone has checked it.
+- **Fixing them:** read the reports in the dashboard. Correct word lists directly, and turn repeated mistakes into prompt rules or examples.
+- **Feeding them back:** keep confirmed mistakes as a test set, and run it whenever a prompt or the model changes. Never put a learner's note straight into a prompt: someone has to check it first.
+- Check Google Play's rules on AI-generated content, which may require a way to report it in the app.
 
 ### Assisted attempts
 
@@ -206,7 +216,38 @@ V1 heuristic:
 
 - Positive competency evidence plus absence of a particular error is a reasonable heuristic for now.
 
+### Shorten the time to finish a level
+
+A1 takes too long. Lowering the 80 threshold was the first idea, but simulations show **it hardly helps. How far a bar moves per answer matters much more.**
+
+Practice days to finish A1 at 12 exercises a day (medians of 60 runs of the app's own code):
+
+| Setting | 95% right | 85% right | 75% right |
+|---|---|---|---|
+| Now: 80, bars move 5 points | 64 | 84 | 128 |
+| Threshold 75 | 62 | 83 | 124 |
+| Threshold 70 | 59 | 79 | 122 |
+| 80 held for 3 days instead of 5 | 62 | 82 | 126 |
+| 80, bars move 7.5 points | 47 | 62 | 94 |
+| **75, bars move 7.5 points** | **44** | **58** | **89** |
+| 80, bars move 10 points | 36 | 47 | 76 |
+
+- Suggested: threshold 75 and 7.5 points (`READY_MASTERY` in `level-progress.ts`, `BASE_MASTERY_CHANGE` in `calculate-mastery.ts`). Not agreed yet.
+- Bigger steps also make a wrong answer cost more, and mean fewer right answers prove a skill: about 10 instead of 16. Re-check the "under 10" rule for moving back if this changes.
+- Learners should also feel progress before the end of a level, for example when a skill first reaches the threshold.
+
 ## 6. Usage and subscriptions before commercial launch
+
+### Spending dashboard
+
+A private web page, which can later be part of the Percoso website.
+
+- Start with charts of requests, tokens and total cost per day, split by stage and exercise type. Then cost per exercise and per learner, active learners, and mistake reports.
+- The data is already in `aiUsage`, but **costs stay empty until the prices are in** `functions/src/usage/pricing.ts`. Do that first. Past calls have token counts, so their cost can be worked out afterwards.
+- Lock it down on the server, not only by hiding the page: sign in with Firebase, and have the function check the founder's account. Don't open `aiUsage` in the Firestore rules.
+- Show daily totals, so opening the page doesn't read every call.
+
+### Free and Pro
 
 - Support free and paid access tiers.
 - Give free learners a configurable daily number of exercises (starting point: 10–15).
@@ -273,6 +314,7 @@ These are useful experiments or analytics once the product has real usage data.
   - Keep it unhurried: no timer or leaderboard.
 - **New types for higher levels:** A2 can probably use the current types. B1 and up may need new ones for opinions, storytelling and register. Add them as each level needs them.
 - Listening-only mode for Rispondi and Dialogo.
+- **Speaking.** A phone can usually turn speech into text, which would show whether the words were understood. Judging pronunciation is much harder. Look at this after the first release.
 - Descrivi: settle whether a picture has one clear answer or several acceptable ones before generating images.
 
 ## Level checkpoint
