@@ -7,9 +7,10 @@ import {
     Text,
 } from 'react-native';
 
-import { Learner, Exercise, CompetencyProgress, Lesson, NewLesson } from '../../domain';
+import { Learner, Exercise, CompetencyProgress, DailyExercises, Lesson, NewLesson, todayKey } from '../../domain';
 import { getCompetencies, getTopics } from '../../curriculum/curriculum';
 import { FsCompetencyProgressRepo } from '../../data/firestore/fs-comptency-progress-repo';
+import { FsDayRepo } from '../../data/firestore/fs-day-repo';
 import { FsLearnerErrorRepo } from '../../data/firestore/fs-learner-error-repo';
 import { buildCompetencyCandidates } from '../../services/learning/build-competency-candiates';
 import { selectCompetency } from '../../services/learning/select-competency';
@@ -17,8 +18,10 @@ import { buildDifficultyCandidates } from '../../services/learning/build-difficu
 import { selectDifficulty } from '../../services/learning/select-difficulty';
 import { selectExerciseType } from '../../services/learning/select-exercise-type';
 import { selectTopic } from '../../services/learning/select-topic';
+import type { MasteryChange } from '../../services/learning/learning-service';
 import { learningService } from '../../services/learning/learning-service-instance';
 import { FirebaseExerciseEvaluator } from '../../services/exercise/firebase-exercise-evaluator';
+import { dailyLimitReached } from '../../services/exercise/daily-exercises';
 import { loadExercise, saveExercise } from '../../services/exercise/saved-exercise';
 import { functionErrorMessage } from '../../services/exercise/function-error-message';
 import { lessonService } from '../../services/lesson/lesson-service-instance';
@@ -33,6 +36,7 @@ import { typography } from '../../theme/typography';
 import { JournalScreen } from '../journal/journal';
 import { LessonScreen } from '../lesson/lesson';
 import { MixerScreen } from '../mixer/mixer';
+import { dailyReadout, ScoreScreen } from '../score/score';
 import { WelcomeScreen } from '../welcome/welcome';
 
 interface Props {
@@ -42,6 +46,7 @@ interface Props {
 
 const progressRepo = new FsCompetencyProgressRepo();
 const errorRepo = new FsLearnerErrorRepo();
+const dayRepo = new FsDayRepo();
 const evaluator = new FirebaseExerciseEvaluator();
 
 /**
@@ -65,6 +70,9 @@ export const HomeScreen = ({ learner, onSignOut }: Props) => {
     const [mixerProgress, setMixerProgress] = useState<CompetencyProgress[]>([]);
     const [exerciseRevision, setExerciseRevision] = useState(0);
 
+    const [showScore, setShowScore] = useState(false);
+    /** Set when the server says today's exercises are used up. */
+    const [reachedLimit, setReachedLimit] = useState<DailyExercises | null>(null);
     const [showJournal, setShowJournal] = useState(false);
     const [showLesson, setShowLesson] = useState(false);
     /** The current exercise's lesson. Reopening it doesn't write a new one. */
@@ -137,11 +145,22 @@ export const HomeScreen = ({ learner, onSignOut }: Props) => {
             setLesson(null);
             setLessonError(null);
             setAssisted(false);
+            setReachedLimit(null);
+            setShowScore(false);
             currentExerciseId.current = generated.id;
             setExerciseRevision(revision => revision + 1);
             setExercise(generated);
         } catch (err) {
             exerciseOpacity.setValue(1);
+            const reached = dailyLimitReached(err);
+            if (reached) {
+                setReachedLimit(reached);
+                setShowScore(true);
+                return;
+            }
+            // Leave the score screen, if open, so the error and RETRY are visible.
+            setReachedLimit(null);
+            setShowScore(false);
             console.error('Exercise generation failed', err);
             reportError(err, { stage: 'generate', level: learner.currentLevel });
             setError(functionErrorMessage(err, 'generate'));
@@ -222,27 +241,37 @@ export const HomeScreen = ({ learner, onSignOut }: Props) => {
 
     /**
      * Applies an evaluation to the learner model (mastery, learner errors) and
-     * returns meters for the review. A failure here never blocks the review.
+     * returns what changed. A failure here never blocks the review.
      */
-    const recordProgress = async (evaluated: Exercise, evaluation: unknown): Promise<ReviewMeter[]> => {
+    const recordProgress = async (evaluated: Exercise, evaluation: unknown): Promise<MasteryChange[]> => {
         try {
             const changes = await learningService.recordEvaluation(
                 learner.id,
                 evaluated,
                 getExerciseModule(evaluated.type).toEvaluation(evaluation),
             );
-            const names = new Map(
-                getCompetencies(learner.currentLevel).map(item => [item.id, item.name]),
-            );
-            return changes.map(change => ({
-                label: names.get(change.competencyId) ?? change.competencyId,
-                mastery: change.after,
-                delta: change.after - change.before,
-            }));
+            return changes;
         } catch (err) {
             console.error('Recording progress failed', err);
             reportError(err, { stage: 'record-progress', type: evaluated.type });
             return [];
+        }
+    };
+
+    const toMeter = (change: MasteryChange): ReviewMeter => ({
+        label: getCompetencies(learner.currentLevel).find(item => item.id === change.competencyId)?.name
+            ?? change.competencyId,
+        mastery: change.after,
+        delta: change.after - change.before,
+    });
+
+    /** Adds this attempt to today's score. A failure here never blocks the review. */
+    const recordDay = async (changes: MasteryChange[]) => {
+        try {
+            await dayRepo.record(learner.id, todayKey(), changes);
+        } catch (err) {
+            console.error('Recording day failed', err);
+            reportError(err, { stage: 'record-day' });
         }
     };
 
@@ -299,7 +328,9 @@ export const HomeScreen = ({ learner, onSignOut }: Props) => {
         try {
             const evaluation = await evaluator.evaluate(module, exercise, submitted);
             // After a lesson, the learner gets feedback but the bars stay put (docs/progression.md).
-            setMeters(assisted ? [] : await recordProgress(exercise, evaluation));
+            const changes = assisted ? [] : await recordProgress(exercise, evaluation);
+            setMeters(changes.map(toMeter));
+            void recordDay(changes);
             setResult(evaluation);
         } catch (err) {
             console.error('EVALUATION FAILED', err);
@@ -311,8 +342,15 @@ export const HomeScreen = ({ learner, onSignOut }: Props) => {
         }
     };
 
+    const daily = reachedLimit ?? exercise?.daily ?? null;
+    const finishedToday = daily !== null && daily.day === todayKey() && daily.used >= daily.limit;
+
     const nextExercise = async () => {
         if (!exercise || result === null || generationInProgress.current || transitioning) return;
+        if (finishedToday) {
+            setShowScore(true);
+            return;
+        }
 
         setTransitioning(true);
         Keyboard.dismiss();
@@ -333,6 +371,10 @@ export const HomeScreen = ({ learner, onSignOut }: Props) => {
     const skip = async () => {
         if (generationInProgress.current || transitioning) return;
         Keyboard.dismiss();
+        if (finishedToday) {
+            setShowScore(true);
+            return;
+        }
         await generateExercise();
     };
 
@@ -385,6 +427,22 @@ export const HomeScreen = ({ learner, onSignOut }: Props) => {
         );
     }
 
+    if (!generating && (showScore || (reachedLimit && !exercise))) {
+        return (
+            <ScoreScreen
+                learnerId={learner.id}
+                competencies={getCompetencies(learner.currentLevel)}
+                daily={daily}
+                finished={finishedToday}
+                onClose={exercise ? () => setShowScore(false) : undefined}
+                // Never offered mid-exercise, because it would replace it.
+                onCheckAgain={!exercise || (finishedToday && result !== null)
+                    ? () => void generateExercise()
+                    : undefined}
+            />
+        );
+    }
+
     if (generating || (!exercise && !error)) {
         return <Loading text="Preparing your exercise..." />;
     }
@@ -428,7 +486,8 @@ export const HomeScreen = ({ learner, onSignOut }: Props) => {
     return (
         <InstrumentShell
             level={learner.currentLevel}
-            status={reviewing ? 'REVIEW' : undefined}
+            status={daily ? dailyReadout(daily) : reviewing ? 'REVIEW' : undefined}
+            onStatus={daily ? () => setShowScore(true) : undefined}
             channel={exercise?.type}
             keys={keys}
             focused={focused}

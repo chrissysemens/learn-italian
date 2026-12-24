@@ -12,6 +12,7 @@ import { Readout } from './readout';
 interface Props {
     level?: string;
     status?: string;
+    onStatus?: () => void;
     channel?: ExerciseType;
     keys?: KeyProps[];
     /**
@@ -29,6 +30,7 @@ interface Props {
 export const InstrumentShell = ({
     level,
     status,
+    onStatus,
     channel,
     keys,
     focused = false,
@@ -55,7 +57,7 @@ export const InstrumentShell = ({
     return (
         <KeyboardAvoidingView style={styles.container} behavior="padding">
             <Animated.View style={{ opacity: chrome }} pointerEvents={focused ? 'none' : 'auto'}>
-                <Readout level={level} status={status} onProgress={onProgress} onJournal={onJournal} onMenu={onMenu} />
+                <Readout level={level} status={status} onStatus={onStatus} onProgress={onProgress} onJournal={onJournal} onMenu={onMenu} />
                 {channel && (
                     <View style={styles.channel}>
                         <ChannelStrip active={channel} />

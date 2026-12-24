@@ -6,6 +6,8 @@ import {
 } from '../../types';
 
 
+import type { DailyExercises } from './day-summary';
+
 export interface Exercise {
     id: string;
     type: ExerciseType;
@@ -21,4 +23,6 @@ export interface Exercise {
      * contentSchema (see src/exercises/registry.ts).
      */
     content?: unknown;
+    /** The day's count once this exercise was generated, for the readout. */
+    daily?: DailyExercises;
 }

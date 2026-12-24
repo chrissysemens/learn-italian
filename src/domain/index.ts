@@ -14,3 +14,5 @@ export * from './difficulty-candidate';
 export * from './exercise-generation-context';
 export * from './lesson';
 export * from './generate-lesson-request';
+
+export * from './day-summary';

@@ -9,6 +9,8 @@ interface Props {
     level?: string;
     /** Right-hand readout, e.g. "08 / 12" or "REVIEW". */
     status?: string;
+    /** Makes the status readout tappable, e.g. to open today's score. */
+    onStatus?: () => void;
     /** Opens the progress mixer. Hidden when omitted. */
     onProgress?: () => void;
     /** Opens the learning journal. Hidden when omitted. */
@@ -21,7 +23,7 @@ interface Props {
  * Top strip of the instrument: power LED, wordmark, level and a status readout.
  * Navigation stays minimal (menu, journal, progress), as per the TODO.
  */
-export const Readout = ({ level, status, onProgress, onJournal, onMenu }: Props) => (
+export const Readout = ({ level, status, onStatus, onProgress, onJournal, onMenu }: Props) => (
     <View style={styles.container}>
         <View style={styles.left}>
             {onMenu && (
@@ -42,7 +44,18 @@ export const Readout = ({ level, status, onProgress, onJournal, onMenu }: Props)
         </View>
 
         <View style={styles.right}>
-            {status && <Text style={styles.status}>{status}</Text>}
+            {status && (onStatus ? (
+                <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={`Today's score, ${status.replace('/', 'of')}`}
+                    hitSlop={{ top: 14, bottom: 14, left: 12, right: 8 }}
+                    onPress={onStatus}
+                >
+                    <Text style={styles.status}>{status}</Text>
+                </Pressable>
+            ) : (
+                <Text style={styles.status}>{status}</Text>
+            ))}
             {onJournal && (
                 <Pressable
                     accessibilityRole="button"

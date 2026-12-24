@@ -82,6 +82,7 @@ Email codes (`functions/src/email-otp.ts`) are sent with [Resend](https://resend
 Access is enforced server-side:
 - **Firestore rules:** each user reads and writes only `learners/{their uid}/**`. Everything else is server-only.
 - **Functions:** every AI function requires a signed-in user, and each user is capped at `DAILY_AI_CALL_LIMIT` AI calls per day (`functions/src/usage/daily-limit.ts`). Set a monthly budget on the OpenAI project too.
+- **Daily exercises:** `generateExercise` also counts exercises per user per UTC day. The limit is 50 while testing. To change it, set `FREE_DAILY_EXERCISES` in `functions/.env` and redeploy.
 
 ### Local Backend
 
@@ -271,6 +272,7 @@ learners/{uid}/competencyProgress/{competencyId}
 learners/{uid}/errors/{competencyId}__{errorType}
 learners/{uid}/lessons/{autoId}
 learners/{uid}/counters/lessons
+learners/{uid}/days/{yyyy-mm-dd}
 aiUsage/{autoId}
 usageDaily/{uid}_{yyyy-mm-dd}
 emailOtp/{sha256(email)}

@@ -19,6 +19,7 @@ import {
 } from './errors';
 import { requireUid } from './auth';
 import { assertWithinDailyLimit } from './usage/daily-limit';
+import { releaseExercise, takeExercise, type DailyExercises } from './usage/daily-exercises';
 import { AI_MODEL } from './ai-model';
 import { recordUsage } from './usage/record-usage';
 import { getExerciseDefinition } from './exercises/registry';
@@ -35,6 +36,7 @@ export const generateExercise = onCall(
     async request => {
         const uid = requireUid(request);
         await assertWithinDailyLimit(uid);
+        let daily: DailyExercises | null = null;
 
         try {
             console.log(
@@ -55,6 +57,8 @@ export const generateExercise = onCall(
                     `Unsupported exercise type: ${String(request.data?.type)}. Redeploy (or rebuild) the functions.`,
                 );
             }
+
+            daily = await takeExercise(uid);
 
             const { generation } = definition;
 
@@ -145,8 +149,9 @@ export const generateExercise = onCall(
                 JSON.stringify(exercise, null, 2),
             );
 
-            return exercise;
+            return { ...(exercise as Record<string, unknown>), daily };
         } catch (error) {
+            if (daily) await releaseExercise(uid, daily);
             throw toHttpsError('generate', error, {
                 type: request.data?.type,
                 level: request.data?.level,

@@ -10,11 +10,11 @@ import { adminDb } from '../admin';
  */
 export const DAILY_AI_CALL_LIMIT = 150;
 
-const todayKey = () => new Date().toISOString().slice(0, 10);
+export const todayKey = () => new Date().toISOString().slice(0, 10);
 
-/** Server-only counter: usageDaily/{uid}_{yyyy-mm-dd}. */
-const counterRef = (uid: string) =>
-    adminDb().collection('usageDaily').doc(`${uid}_${todayKey()}`);
+/** Server-only counters (AI calls and exercises): usageDaily/{uid}_{yyyy-mm-dd}. */
+export const counterRef = (uid: string, day = todayKey()) =>
+    adminDb().collection('usageDaily').doc(`${uid}_${day}`);
 
 /** Throws resource-exhausted once the user has reached today's limit. */
 export const assertWithinDailyLimit = async (uid: string): Promise<void> => {
