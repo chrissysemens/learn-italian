@@ -24,6 +24,18 @@ Shown once, on first sign-in. It can be opened again from the menu. Draft copy:
 >
 > A few exercises done slowly beat fifty done fast.
 >
+> **[ AVANTI ]**
+
+Then, on its own screen so the card keeps to one message:
+
+> **Where are you starting from?**
+>
+> **A1**: I'm new, or I know a few words and phrases.
+>
+> **A2**: I can talk about my day and say what I did yesterday.
+>
+> Not sure? Start with A1. You can change it in the menu at any time.
+>
 > **[ INIZIAMO ]**
 
 "Ciao" rather than "Benvenuto": it's more informal, and it doesn't assume the learner's gender.

@@ -7,7 +7,9 @@ import { HomeScreen } from './src/screens/home/home';
 import { SignInScreen } from './src/screens/sign-in/sign-in';
 import { loadOrCreateLearner, saveLearner } from './src/services/auth/load-learner';
 import { NameScreen } from './src/screens/sign-in/name';
+import { StartingLevelScreen } from './src/screens/welcome/starting-level';
 import { WelcomeScreen } from './src/screens/welcome/welcome';
+import { availableLevels } from './src/curriculum/curriculum';
 import { signOut, subscribeToAuth } from './src/services/auth/session';
 import { reportError } from './src/services/monitoring/sentry';
 import { StatusBar } from 'expo-status-bar';
@@ -44,6 +46,8 @@ type AuthState =
 function AppContent() {
     const [state, setState] = useState<AuthState>({ status: 'loading' });
     const [fontsLoaded] = useAppFonts();
+    /** Who has just read the welcome card, and still has to choose a level. */
+    const [welcomedId, setWelcomedId] = useState<string | null>(null);
 
     // Firebase restores the session from storage; the listener fires once with
     // the saved user (or null) and again on every sign-in / sign-out.
@@ -87,14 +91,23 @@ function AppContent() {
     }
 
     if (!state.learner.welcomedAt) {
+        if (welcomedId !== state.learner.id) {
+            return (
+                <WelcomeScreen
+                    name={state.learner.firstName}
+                    keyLabel="AVANTI"
+                    onDone={() => setWelcomedId(state.learner.id)}
+                />
+            );
+        }
+
         return (
-            <WelcomeScreen
-                name={state.learner.firstName}
-                keyLabel="INIZIAMO"
-                onDone={() => {
-                    const learner = { ...state.learner, welcomedAt: new Date().toISOString() };
+            <StartingLevelScreen
+                levels={availableLevels}
+                onDone={currentLevel => {
+                    const learner = { ...state.learner, currentLevel, welcomedAt: new Date().toISOString() };
                     setState({ status: 'signed-in', learner });
-                    // Don't hold the learner up: if this fails, they see the card again next time.
+                    // Don't hold the learner up: if this fails, they're welcomed and asked again next time.
                     saveLearner(learner).catch(saveError => {
                         console.error('Saving welcome state failed', saveError);
                         reportError(saveError, { stage: 'save-welcome' });

@@ -6,8 +6,8 @@ import { typography } from '../../theme/typography';
 
 interface Props {
     name: string;
-    /** "INIZIAMO" on first sign-in, "BACK" when reopened from the menu. */
-    keyLabel: 'INIZIAMO' | 'BACK';
+    /** "AVANTI" on first sign-in, "BACK" when reopened from the menu. */
+    keyLabel: 'AVANTI' | 'BACK';
     onDone: () => void;
 }
 
@@ -27,7 +27,7 @@ export const WelcomeScreen = ({ name, keyLabel, onDone }: Props) => (
         keys={[{
             label: keyLabel,
             glyph: keyLabel === 'BACK' ? '←' : '→',
-            hint: keyLabel === 'BACK' ? 'Back to the exercise' : 'Start learning',
+            hint: keyLabel === 'BACK' ? 'Back to the menu' : 'Choose your level',
             onPress: onDone,
             hot: true,
         }]}
