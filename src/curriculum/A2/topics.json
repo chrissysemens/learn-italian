@@ -1,0 +1,50 @@
+[
+  {
+    "id": "a2-personal-history-childhood",
+    "name": "Personal history and childhood"
+  },
+  {
+    "id": "a2-travel-holidays",
+    "name": "Travel and holidays"
+  },
+  {
+    "id": "a2-health-everyday-problems",
+    "name": "Health and everyday problems"
+  },
+  {
+    "id": "a2-work-study",
+    "name": "Work and study"
+  },
+  {
+    "id": "a2-services-appointments",
+    "name": "Services and appointments"
+  },
+  {
+    "id": "a2-social-plans-invitations",
+    "name": "Social plans and invitations"
+  },
+  {
+    "id": "a2-cooking-food",
+    "name": "Cooking and food"
+  },
+  {
+    "id": "a2-shopping-returns",
+    "name": "Shopping and returns"
+  },
+  {
+    "id": "a2-housing-neighbourhood",
+    "name": "Housing and neighbourhood"
+  },
+  {
+    "id": "a2-technology-communication",
+    "name": "Technology and communication"
+  },
+  {
+    "id": "a2-celebrations-traditions",
+    "name": "Celebrations and traditions"
+  },
+  {
+    "id": "a2-news-events",
+    "name": "Simple news and events"
+  }
+]
