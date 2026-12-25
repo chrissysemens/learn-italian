@@ -5,3 +5,4 @@ export { teachExercise } from './teach-exercise';
 export { requestEmailCode, verifyEmailCode } from './email-otp';
 export { dailyWordSearch } from './daily-word-search';
 export { reportMistake } from './report-mistake';
+export { spendingDashboard } from './dashboard/spending-dashboard';

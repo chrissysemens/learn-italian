@@ -66,6 +66,7 @@ const Gallery = () => {
     const [page, setPage] = useState(0);
     const [value, setValue] = useState('');
     const [focused, setFocused] = useState(false);
+    const [picture, setPicture] = useState(0);
     const [puzzle, setPuzzle] = useState(newPuzzle);
     const [progress, setProgress] = useState(emptyWordSearchProgress);
 
@@ -121,7 +122,9 @@ const Gallery = () => {
             { label: 'NEXT', glyph: '→', hint: 'Next exercise', onPress: () => go(page + 1), hot: true, span: 2 },
         ]
         : [
-            { label: 'LEARN', glyph: '?', hint: 'Explain the grammar', onPress: () => {} },
+            channel === 'describe'
+                ? { label: 'PICTURE', glyph: '↻', hint: 'Next picture', onPress: () => setPicture((picture + 1) % sampleDescribe.length) }
+                : { label: 'LEARN', glyph: '?', hint: 'Explain the grammar', onPress: () => {} },
             { label: 'SKIP', glyph: '↷', hint: 'Skip this exercise', onPress: () => go(page + 1) },
             { label: 'ENTER', glyph: '⏎', hint: 'Submit your answer', onPress: () => go(REVIEW_PAGE), hot: true },
         ];
@@ -136,7 +139,7 @@ const Gallery = () => {
     return (
         <InstrumentShell
             level="A1"
-            status={channel === 'review' ? 'REVIEW' : status}
+            status={channel === 'review' ? 'REVIEW' : channel === 'describe' ? sampleDescribe[picture].scene.id : status}
             channel={channel}
             keys={keys}
             focused={focused}
@@ -150,7 +153,7 @@ const Gallery = () => {
                 <TranslateExercise direction="it_en" text={sampleTranslateItEn.text} {...field} />
             )}
             {channel === 'respond' && <RespondExercise content={sampleRespond} {...field} />}
-            {channel === 'describe' && <DescribeExercise content={sampleDescribe} {...field} />}
+            {channel === 'describe' && <DescribeExercise content={sampleDescribe[picture]} {...field} />}
             {channel === 'review' && <ReviewExercise {...sampleReview} />}
         </InstrumentShell>
     );

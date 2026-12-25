@@ -1,6 +1,7 @@
 import type { ExerciseType } from '../../types';
 import { completeExercise } from './complete';
 import { conversationExercise } from './conversation';
+import { describeExercise } from './describe';
 import { respondExercise } from './respond';
 import type { AnyExerciseModule } from './exercise-module';
 import { translateEnItExercise, translateItEnExercise } from './translate';
@@ -12,6 +13,7 @@ const modules: AnyExerciseModule[] = [
     translateEnItExercise,
     translateItEnExercise,
     respondExercise,
+    describeExercise,
     conversationExercise,
     wordSearchExercise,
 ];
@@ -21,6 +23,9 @@ const byType = new Map<ExerciseType, AnyExerciseModule>(
 );
 
 export const availableExerciseTypes: ExerciseType[] = modules.map(module => module.type);
+
+/** Each learner gets these at most once a day. The server decides; the app then stops asking. */
+export const onceADay: readonly ExerciseType[] = ['word_search', 'describe'];
 
 export const getExerciseModule = (type: ExerciseType): AnyExerciseModule => {
     const module = byType.get(type);

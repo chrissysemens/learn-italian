@@ -57,6 +57,8 @@ export interface ExerciseModule<Content, Answer, Result> {
     resultSchema: ZodType<Result>;
     /** Short text stored as Exercise.prompt. */
     promptOf: (content: Content) => string;
+    /** For types that choose their own skills, instead of the one asked for. */
+    competencyIdsOf?: (content: Content) => string[];
     emptyAnswer: (content: Content) => Answer;
     /** True when the answer can be submitted for evaluation (ENTER). */
     isAnswerReady: (answer: Answer, content: Content) => boolean;

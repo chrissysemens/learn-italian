@@ -6,7 +6,7 @@ Agreed with the founder on 2026-12-24. The first progression list (welcome card,
 
 1. **Test with an Italian speaker (from 2026-12-26).** Do about 30 exercises, some with deliberate mistakes. Note unnatural sentences, wrong corrections and unfair marks. Check the A1 and A2 word lists and the A2 skills too.
 2. **Use the mistake reports** (section 3). Collecting them is built; decide how to feed them back.
-3. **Spending dashboard** (section 6).
+3. **Use the spending dashboard** (section 6) to settle the free and Pro limits.
 4. **Try it with 3 to 5 other people**, and watch where they get stuck.
 
 Small jobs to fit in between:
@@ -17,7 +17,7 @@ Small jobs to fit in between:
 # Done
 
 - Welcome card, Teach Me and the journal, resuming an unfinished exercise, the daily count and score screen, Ripasso, the daily word search, and moving between A1 and A2. Still to watch: that lessons never give the answer away.
-- Exercise types: Completa, translation both ways, Rispondi (on-device speech) and Dialogo. Adding a type is described in the README.
+- Exercise types: Completa, translation both ways, Rispondi (on-device speech), Dialogo and Descrivi. Adding a type is described in the README.
 - Sign-in with Google or an emailed code, a one-time name step, and sign-out.
 - Firestore rules: learners can only reach their own data. AI functions require sign-in and have a daily call cap.
 - Error reporting with Sentry, and token logging for every AI call.
@@ -74,10 +74,11 @@ Populate competency-specific `errorRules` for the A1 curriculum. So far only `a1
 - Allow exercise types to have distinct compositions while sharing the same visual language (`InstrumentShell`).
 - Later: an optional light "paper" variant using the same layout and tokens.
 
-### Describe images
+### Descrivi pictures
 
-- Generate an accompanying image per Describe exercise in the house style: thin off-white line-art on the dark surface, one signal-orange accent on the subject, no fills, text or shading.
-- Until then, `Scope` draws a placeholder; pass `imageUri` when images exist.
+- Done: 30 A1 pictures, drawn in code (`src/components/scenes`), with facts and useful words in `src/curriculum/A1/scenes.json`. At most one a day, no repeats until all 30 have been seen, and a different question when one comes back. The Italian is marked, not how the picture is read.
+- Have an Italian speaker check the useful words.
+- Next: about 30 for A2, with questions such as "what happened before this?" for the past tenses. Until then, A2 learners don't get pictures.
 
 ### Answer focus mode
 
@@ -223,12 +224,8 @@ V1 heuristic:
 
 ### Spending dashboard
 
-A private web page, which can later be part of the Percoso website.
-
-- Start with charts of requests, tokens and total cost per day, split by stage and exercise type. Then cost per exercise and per learner, active learners, and mistake reports.
-- The data is already in `aiUsage`, and new calls record an estimated cost from the prices in `functions/src/usage/pricing.ts`. Calls made before the prices went in have token counts only, so work out their cost from those.
-- Lock it down on the server, not only by hiding the page: sign in with Firebase, and have the function check the founder's account. Don't open `aiUsage` in the Firestore rules.
-- Show daily totals, so opening the page doesn't read every call.
+- Done: a private page (`dashboard/`, set up as described in the README) with requests, tokens and cost per day by stage, cost per exercise type and per learner, and the latest mistake reports. The `spendingDashboard` function only answers the founder's account.
+- Later: mark reports as checked, and move it to the Percoso website if that's handier.
 
 ### Free and Pro
 
@@ -298,7 +295,6 @@ These are useful experiments or analytics once the product has real usage data.
 - **New types for higher levels:** A2 can probably use the current types. B1 and up may need new ones for opinions, storytelling and register. Add them as each level needs them.
 - Listening-only mode for Rispondi and Dialogo.
 - **Speaking.** A phone can usually turn speech into text, which would show whether the words were understood. Judging pronunciation is much harder. Look at this after the first release.
-- Descrivi: settle whether a picture has one clear answer or several acceptable ones before generating images.
 
 ## Level checkpoint
 

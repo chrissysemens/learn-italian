@@ -6,7 +6,7 @@
   "types": "./dist/index.d.ts",
   "files": ["dist"],
   "scripts": {
-    "build": "tsc && mkdir -p dist/words && cp ../src/curriculum/A1/words.json dist/words/A1.json && cp ../src/curriculum/A2/words.json dist/words/A2.json"
+    "build": "tsc && mkdir -p dist/words dist/scenes && cp ../src/curriculum/A1/scenes.json dist/scenes/A1.json && cp ../src/curriculum/A1/words.json dist/words/A1.json && cp ../src/curriculum/A2/words.json dist/words/A2.json"
   },
   "dependencies": {
     "zod": "^4.0.0"

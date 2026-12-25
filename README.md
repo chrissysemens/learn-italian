@@ -84,6 +84,21 @@ Access is enforced server-side:
 - **Functions:** every AI function requires a signed-in user, and each user is capped at `DAILY_AI_CALL_LIMIT` AI calls per day (`functions/src/usage/daily-limit.ts`). Set a monthly budget on the OpenAI project too.
 - **Daily exercises:** `generateExercise` also counts exercises per user per UTC day. The limit is 50 while testing. To change it, set `FREE_DAILY_EXERCISES` in `functions/.env` and redeploy.
 
+### Spending Dashboard
+
+A private page with requests, tokens and estimated cost per day, plus the latest mistake reports. The page is in `dashboard/` (plain HTML and JavaScript, no build step). Its data comes from the `spendingDashboard` function, which only answers verified addresses listed in `DASHBOARD_EMAILS`. The page itself holds no data, so it doesn't matter who finds it.
+
+1. Add the Google address you'll sign in with to `functions/.env` (ignored by Git). Separate several with commas:
+
+   ```env
+   DASHBOARD_EMAILS=you@example.com
+   ```
+
+2. Run `firebase deploy --only functions,hosting`.
+3. Open `https://<project-id>.firebaseapp.com` and sign in with Google.
+
+The project ID and region are written into the page's content security policy in `dashboard/index.html`. Change them there if you use another Firebase project.
+
 ### Local Backend
 
 For local AI exercises, create `functions/.secret.local` with your OpenAI API key. Keep this file out of version control:
@@ -262,6 +277,14 @@ Each type is self-contained. To add one:
 
 Home picks among registered types automatically and stays type-agnostic.
 
+### Adding a picture (Descrivi)
+
+1. Draw it in `src/components/scenes/drawings.ts`, with the kit in `draw.ts`. One orange object per picture.
+2. Add its facts to `src/curriculum/A1/scenes.json` under the same id: a short English description for the marker, and useful Italian words with their articles.
+3. Release the app, then deploy the functions, which choose the pictures.
+
+To see them all, run the UI gallery and press PICTURE on the Descrivi page.
+
 ## Firestore Collections
 
 The current data model uses:
@@ -273,14 +296,18 @@ learners/{uid}/errors/{competencyId}__{errorType}
 learners/{uid}/lessons/{autoId}
 learners/{uid}/counters/lessons
 learners/{uid}/days/{yyyy-mm-dd}
+learners/{uid}/scenes/{yyyy-mm-dd}
 aiUsage/{autoId}
+usageTotals/{yyyy-mm-dd}
 usageDaily/{uid}_{yyyy-mm-dd}
 emailOtp/{sha256(email)}
 emailOtpDaily/{yyyy-mm-dd}
 mistakeReports/{autoId}
 ```
 
-`mistakeReports` holds "Something wrong?" reports, written only by the `reportMistake` function. Each has the reason, an optional note, and the exercise, answer and evaluation as JSON in `details`. They start with `status: 'new'`. Read them in the Firebase console until the dashboard exists.
+`mistakeReports` holds "Something wrong?" reports, written only by the `reportMistake` function. Each has the reason, an optional note, and the exercise, answer and evaluation as JSON in `details`. They start with `status: 'new'`. The latest 20 are on the spending dashboard.
 
 `aiUsage` is written only by the Cloud Functions, one document per OpenAI call. Each document holds `stage`, `model`, `exerciseType`, `learnerId`, token counts and `estimatedCostUsd`. Clients can't read it, because the rules only open `learners/`. Set model prices in `functions/src/usage/pricing.ts` to get cost estimates.
+
+`usageTotals` holds one document per finished UTC day, added up from `aiUsage` the first time the dashboard shows that day. If you correct old `aiUsage` data, delete that day's document and it will be worked out again.
 

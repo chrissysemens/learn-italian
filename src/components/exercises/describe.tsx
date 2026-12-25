@@ -1,21 +1,10 @@
-import { Cue, Display, Prompt, Scope } from '../instrument';
+import type { DescribeExerciseContent } from '@percoso/shared';
 
-/** UI content for a "describe" exercise. No shared schema yet. */
-export interface DescribeContent {
-    /** E.g. "Descrivi la scena." */
-    instruction: string;
-    /** Short description of the scene, for screen readers and the image brief. */
-    scene: string;
-    /** Generated image URL; a placeholder is drawn until image generation exists. */
-    imageUri?: string;
-    /** Words or structures the learner should try to use. */
-    targets: string[];
-    /** E.g. "≥ 2 sentences". */
-    requirement?: string;
-}
+import { Cue, Display, Prompt } from '../instrument';
+import { ScenePicture } from '../scenes/scene-picture';
 
 interface Props {
-    content: DescribeContent;
+    content: DescribeExerciseContent;
     value: string;
     onChange: (value: string) => void;
     onSubmit: (value: string) => void;
@@ -25,19 +14,17 @@ interface Props {
 
 export const DescribeExercise = ({ content, value, onChange, onSubmit, onFocusChange, editable = true }: Props) => (
     <>
-        <Scope imageUri={content.imageUri} accessibilityLabel={content.scene} />
-        <Prompt size="medium" style={{ marginTop: 22 }}>{content.instruction}</Prompt>
-        <Cue>
-            {[content.requirement, ...content.targets].filter(Boolean).join(' · ')}
-        </Cue>
+        <ScenePicture id={content.scene.id} description={content.scene.description} />
+        <Prompt size="medium" style={{ marginTop: 22 }}>{content.question}</Prompt>
+        <Cue>→ {content.instruction}</Cue>
         <Display
             style={{ marginTop: 26 }}
-            minHeight={118}
+            minHeight={96}
             value={value}
             onChangeText={onChange}
             onSubmit={onSubmit}
             onFocusChange={onFocusChange}
-            placeholder="Al bar c'è…"
+            placeholder="In Italian…"
             editable={editable}
             accessibilityLabel="Your description in Italian"
         />

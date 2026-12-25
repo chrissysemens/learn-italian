@@ -1,0 +1,362 @@
+[
+  {
+    "id": "a1-bar",
+    "description": "A woman sits at a café table drinking a coffee, with a croissant in front of her. A waiter brings a tray with a glass and a bottle.",
+    "words": [
+      {"italian": "il bar", "english": "café"},
+      {"italian": "il caffè", "english": "coffee"},
+      {"italian": "il cameriere", "english": "waiter"},
+      {"italian": "il cornetto", "english": "croissant"},
+      {"italian": "il tavolo", "english": "table"},
+      {"italian": "portare", "english": "to bring"}
+    ]
+  },
+  {
+    "id": "a1-park-ball",
+    "description": "A child runs after a ball in the park. A dog is there too. There is a tree and the sun is shining.",
+    "words": [
+      {"italian": "il parco", "english": "park"},
+      {"italian": "il bambino", "english": "child"},
+      {"italian": "il pallone", "english": "ball"},
+      {"italian": "il cane", "english": "dog"},
+      {"italian": "l'albero", "english": "tree"},
+      {"italian": "correre", "english": "to run"}
+    ]
+  },
+  {
+    "id": "a1-rain-bus",
+    "description": "It is raining. A person with an umbrella and a bag stands near a bus.",
+    "words": [
+      {"italian": "la pioggia", "english": "rain"},
+      {"italian": "l'ombrello", "english": "umbrella"},
+      {"italian": "la borsa", "english": "bag"},
+      {"italian": "l'autobus", "english": "bus"},
+      {"italian": "piove", "english": "it's raining"},
+      {"italian": "aspettare", "english": "to wait"}
+    ]
+  },
+  {
+    "id": "a1-kitchen",
+    "description": "A person in an apron cooks at the stove. A large pot is steaming. A cat sits on the floor under the window.",
+    "words": [
+      {"italian": "la cucina", "english": "kitchen"},
+      {"italian": "la pentola", "english": "pot"},
+      {"italian": "il gatto", "english": "cat"},
+      {"italian": "la finestra", "english": "window"},
+      {"italian": "il pranzo", "english": "lunch"},
+      {"italian": "cucinare", "english": "to cook"}
+    ]
+  },
+  {
+    "id": "a1-family",
+    "description": "Two adults and a child stand outside a house. One adult holds the child's hand. The child has a balloon.",
+    "words": [
+      {"italian": "la famiglia", "english": "family"},
+      {"italian": "il figlio", "english": "son"},
+      {"italian": "i genitori", "english": "parents"},
+      {"italian": "il palloncino", "english": "balloon"},
+      {"italian": "la casa", "english": "house"},
+      {"italian": "tenere per mano", "english": "to hold hands"}
+    ]
+  },
+  {
+    "id": "a1-bedroom",
+    "description": "A person is asleep in bed. An alarm clock is on the bedside table and a picture hangs on the wall.",
+    "words": [
+      {"italian": "la camera da letto", "english": "bedroom"},
+      {"italian": "il letto", "english": "bed"},
+      {"italian": "la sveglia", "english": "alarm clock"},
+      {"italian": "il comodino", "english": "bedside table"},
+      {"italian": "il quadro", "english": "picture"},
+      {"italian": "dormire", "english": "to sleep"}
+    ]
+  },
+  {
+    "id": "a1-bathroom",
+    "description": "A person brushes their teeth in the bathroom, next to the sink. There is a mirror and a towel.",
+    "words": [
+      {"italian": "il bagno", "english": "bathroom"},
+      {"italian": "lo spazzolino", "english": "toothbrush"},
+      {"italian": "lo specchio", "english": "mirror"},
+      {"italian": "il lavandino", "english": "sink"},
+      {"italian": "l'asciugamano", "english": "towel"},
+      {"italian": "lavarsi i denti", "english": "to brush your teeth"}
+    ]
+  },
+  {
+    "id": "a1-breakfast",
+    "description": "Two people sit at a table and have breakfast. On the table there is a jug, a cup and some bread.",
+    "words": [
+      {"italian": "la colazione", "english": "breakfast"},
+      {"italian": "la brocca", "english": "jug"},
+      {"italian": "la tazza", "english": "cup"},
+      {"italian": "il pane", "english": "bread"},
+      {"italian": "la sedia", "english": "chair"},
+      {"italian": "mangiare", "english": "to eat"}
+    ]
+  },
+  {
+    "id": "a1-market",
+    "description": "A woman with a bag is at a market stall. The seller has oranges and other fruit.",
+    "words": [
+      {"italian": "il mercato", "english": "market"},
+      {"italian": "la frutta", "english": "fruit"},
+      {"italian": "l'arancia", "english": "orange"},
+      {"italian": "la borsa", "english": "bag"},
+      {"italian": "il venditore", "english": "seller"},
+      {"italian": "comprare", "english": "to buy"}
+    ]
+  },
+  {
+    "id": "a1-clothes-shop",
+    "description": "A person with a bag looks at clothes on a rail: a T-shirt, a dress and a pair of trousers.",
+    "words": [
+      {"italian": "il negozio", "english": "shop"},
+      {"italian": "i vestiti", "english": "clothes"},
+      {"italian": "il vestito", "english": "dress"},
+      {"italian": "la maglietta", "english": "T-shirt"},
+      {"italian": "i pantaloni", "english": "trousers"},
+      {"italian": "guardare", "english": "to look at"}
+    ]
+  },
+  {
+    "id": "a1-reading",
+    "description": "A person sits in an armchair and reads a book. There is a lamp, a bookcase and a cat.",
+    "words": [
+      {"italian": "il libro", "english": "book"},
+      {"italian": "la poltrona", "english": "armchair"},
+      {"italian": "la lampada", "english": "lamp"},
+      {"italian": "la libreria", "english": "bookcase"},
+      {"italian": "il gatto", "english": "cat"},
+      {"italian": "leggere", "english": "to read"}
+    ]
+  },
+  {
+    "id": "a1-bicycle",
+    "description": "A woman rides a bicycle in the countryside. There is a fence, a tree and a cloud.",
+    "words": [
+      {"italian": "la bicicletta", "english": "bicycle"},
+      {"italian": "l'albero", "english": "tree"},
+      {"italian": "la nuvola", "english": "cloud"},
+      {"italian": "la strada", "english": "road"},
+      {"italian": "la campagna", "english": "countryside"},
+      {"italian": "andare in bicicletta", "english": "to cycle"}
+    ]
+  },
+  {
+    "id": "a1-beach",
+    "description": "A child is on the beach by the sea, making a sandcastle. There is a bucket. A boat is on the water and the sun is shining.",
+    "words": [
+      {"italian": "la spiaggia", "english": "beach"},
+      {"italian": "il mare", "english": "sea"},
+      {"italian": "il secchiello", "english": "bucket"},
+      {"italian": "il castello di sabbia", "english": "sandcastle"},
+      {"italian": "la barca", "english": "boat"},
+      {"italian": "giocare", "english": "to play"}
+    ]
+  },
+  {
+    "id": "a1-snow",
+    "description": "It is snowing. A child in a woolly hat stands next to a big snowman with a hat and a scarf.",
+    "words": [
+      {"italian": "la neve", "english": "snow"},
+      {"italian": "il pupazzo di neve", "english": "snowman"},
+      {"italian": "la sciarpa", "english": "scarf"},
+      {"italian": "il cappello", "english": "hat"},
+      {"italian": "l'inverno", "english": "winter"},
+      {"italian": "nevica", "english": "it's snowing"}
+    ]
+  },
+  {
+    "id": "a1-station",
+    "description": "A traveller with a suitcase is on the platform and points at a train. There is a clock.",
+    "words": [
+      {"italian": "la stazione", "english": "station"},
+      {"italian": "il treno", "english": "train"},
+      {"italian": "la valigia", "english": "suitcase"},
+      {"italian": "il binario", "english": "platform"},
+      {"italian": "l'orologio", "english": "clock"},
+      {"italian": "partire", "english": "to leave"}
+    ]
+  },
+  {
+    "id": "a1-hotel",
+    "description": "A guest with a suitcase is at a hotel reception. The receptionist gives them a key.",
+    "words": [
+      {"italian": "l'albergo", "english": "hotel"},
+      {"italian": "la chiave", "english": "key"},
+      {"italian": "la valigia", "english": "suitcase"},
+      {"italian": "la reception", "english": "reception"},
+      {"italian": "il cliente", "english": "guest"},
+      {"italian": "dare", "english": "to give"}
+    ]
+  },
+  {
+    "id": "a1-directions",
+    "description": "A person with a map asks a woman for directions. She points at the signs. There is a building behind them.",
+    "words": [
+      {"italian": "la mappa", "english": "map"},
+      {"italian": "il cartello", "english": "sign"},
+      {"italian": "il palazzo", "english": "building"},
+      {"italian": "la strada", "english": "road"},
+      {"italian": "a destra", "english": "to the right"},
+      {"italian": "chiedere", "english": "to ask"}
+    ]
+  },
+  {
+    "id": "a1-music",
+    "description": "A person sits on a chair and plays the guitar. A woman dances.",
+    "words": [
+      {"italian": "la musica", "english": "music"},
+      {"italian": "la chitarra", "english": "guitar"},
+      {"italian": "la sedia", "english": "chair"},
+      {"italian": "la donna", "english": "woman"},
+      {"italian": "suonare", "english": "to play (an instrument)"},
+      {"italian": "ballare", "english": "to dance"}
+    ]
+  },
+  {
+    "id": "a1-birthday",
+    "description": "Two children in party hats are at a birthday party. On the table there is a cake with three candles and a present.",
+    "words": [
+      {"italian": "il compleanno", "english": "birthday"},
+      {"italian": "la festa", "english": "party"},
+      {"italian": "la torta", "english": "cake"},
+      {"italian": "la candela", "english": "candle"},
+      {"italian": "il regalo", "english": "present"},
+      {"italian": "festeggiare", "english": "to celebrate"}
+    ]
+  },
+  {
+    "id": "a1-phone",
+    "description": "A person sits on a sofa and talks on the phone. There is a picture on the wall and a plant next to the sofa.",
+    "words": [
+      {"italian": "il telefono", "english": "phone"},
+      {"italian": "il divano", "english": "sofa"},
+      {"italian": "la pianta", "english": "plant"},
+      {"italian": "il quadro", "english": "picture"},
+      {"italian": "il salotto", "english": "living room"},
+      {"italian": "parlare", "english": "to talk"}
+    ]
+  },
+  {
+    "id": "a1-school",
+    "description": "A teacher stands at the blackboard. A pupil sits at a desk and raises a hand. There is an apple on the desk.",
+    "words": [
+      {"italian": "la scuola", "english": "school"},
+      {"italian": "l'insegnante", "english": "teacher"},
+      {"italian": "lo studente", "english": "pupil"},
+      {"italian": "la lavagna", "english": "blackboard"},
+      {"italian": "la mela", "english": "apple"},
+      {"italian": "alzare la mano", "english": "to raise your hand"}
+    ]
+  },
+  {
+    "id": "a1-office",
+    "description": "A woman works at a computer in an office. On the desk there is a cup and a small plant.",
+    "words": [
+      {"italian": "l'ufficio", "english": "office"},
+      {"italian": "il computer", "english": "computer"},
+      {"italian": "la scrivania", "english": "desk"},
+      {"italian": "la tazza", "english": "cup"},
+      {"italian": "la pianta", "english": "plant"},
+      {"italian": "lavorare", "english": "to work"}
+    ]
+  },
+  {
+    "id": "a1-dog-walk",
+    "description": "A person walks a dog on a lead near a tree.",
+    "words": [
+      {"italian": "il cane", "english": "dog"},
+      {"italian": "il guinzaglio", "english": "lead"},
+      {"italian": "l'albero", "english": "tree"},
+      {"italian": "il parco", "english": "park"},
+      {"italian": "la passeggiata", "english": "walk"},
+      {"italian": "camminare", "english": "to walk"}
+    ]
+  },
+  {
+    "id": "a1-restaurant",
+    "description": "Two people sit at a restaurant table. They share a pizza and drink wine.",
+    "words": [
+      {"italian": "il ristorante", "english": "restaurant"},
+      {"italian": "la pizza", "english": "pizza"},
+      {"italian": "il vino", "english": "wine"},
+      {"italian": "il bicchiere", "english": "glass"},
+      {"italian": "la cena", "english": "dinner"},
+      {"italian": "bere", "english": "to drink"}
+    ]
+  },
+  {
+    "id": "a1-fishing",
+    "description": "A person in a hat fishes from a boat and has caught a fish. The sun is shining and there is a cloud.",
+    "words": [
+      {"italian": "il pesce", "english": "fish"},
+      {"italian": "la barca", "english": "boat"},
+      {"italian": "il lago", "english": "lake"},
+      {"italian": "il cappello", "english": "hat"},
+      {"italian": "il sole", "english": "sun"},
+      {"italian": "pescare", "english": "to fish"}
+    ]
+  },
+  {
+    "id": "a1-garden",
+    "description": "A woman waters three flowers in the garden, next to a small house. The sun is shining.",
+    "words": [
+      {"italian": "il giardino", "english": "garden"},
+      {"italian": "il fiore", "english": "flower"},
+      {"italian": "l'annaffiatoio", "english": "watering can"},
+      {"italian": "l'acqua", "english": "water"},
+      {"italian": "la casa", "english": "house"},
+      {"italian": "annaffiare", "english": "to water"}
+    ]
+  },
+  {
+    "id": "a1-cleaning",
+    "description": "A person in an apron sweeps the kitchen floor with a broom. There is a window and a sink.",
+    "words": [
+      {"italian": "la scopa", "english": "broom"},
+      {"italian": "il pavimento", "english": "floor"},
+      {"italian": "la cucina", "english": "kitchen"},
+      {"italian": "la finestra", "english": "window"},
+      {"italian": "il lavandino", "english": "sink"},
+      {"italian": "pulire", "english": "to clean"}
+    ]
+  },
+  {
+    "id": "a1-television",
+    "description": "Two people sit on a sofa and watch television. One has some popcorn.",
+    "words": [
+      {"italian": "la televisione", "english": "television"},
+      {"italian": "il divano", "english": "sofa"},
+      {"italian": "il film", "english": "film"},
+      {"italian": "i popcorn", "english": "popcorn"},
+      {"italian": "la sera", "english": "evening"},
+      {"italian": "guardare", "english": "to watch"}
+    ]
+  },
+  {
+    "id": "a1-ice-cream",
+    "description": "A child has a big ice cream. The ice cream seller stands behind his cart. The sun is shining.",
+    "words": [
+      {"italian": "il gelato", "english": "ice cream"},
+      {"italian": "il gelataio", "english": "ice cream seller"},
+      {"italian": "il bambino", "english": "child"},
+      {"italian": "il carretto", "english": "cart"},
+      {"italian": "l'estate", "english": "summer"},
+      {"italian": "mangiare", "english": "to eat"}
+    ]
+  },
+  {
+    "id": "a1-mountains",
+    "description": "Two people with backpacks and walking sticks hike in the mountains. The sun is shining.",
+    "words": [
+      {"italian": "la montagna", "english": "mountain"},
+      {"italian": "lo zaino", "english": "backpack"},
+      {"italian": "il bastone", "english": "stick"},
+      {"italian": "il sole", "english": "sun"},
+      {"italian": "gli amici", "english": "friends"},
+      {"italian": "camminare", "english": "to walk"}
+    ]
+  }
+]
