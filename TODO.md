@@ -13,7 +13,6 @@ Agreed with the founder on 2026-12-24. The first progression list (welcome card,
 Small jobs to fit in between:
 
 - Before launch, bring the free daily limit down from its testing value of 50 (`functions/src/usage/daily-exercises.ts`).
-- Fill in the `gpt-6-luna` prices in `functions/src/usage/pricing.ts`. Until then, no cost per exercise is recorded.
 - Go through the `npm audit` findings in the app and in `functions`.
 
 # Done
@@ -243,7 +242,7 @@ Practice days to finish A1 at 12 exercises a day (medians of 60 runs of the app'
 A private web page, which can later be part of the Percoso website.
 
 - Start with charts of requests, tokens and total cost per day, split by stage and exercise type. Then cost per exercise and per learner, active learners, and mistake reports.
-- The data is already in `aiUsage`, but **costs stay empty until the prices are in** `functions/src/usage/pricing.ts`. Do that first. Past calls have token counts, so their cost can be worked out afterwards.
+- The data is already in `aiUsage`, and new calls record an estimated cost from the prices in `functions/src/usage/pricing.ts`. Calls made before the prices went in have token counts only, so work out their cost from those.
 - Lock it down on the server, not only by hiding the page: sign in with Firebase, and have the function check the founder's account. Don't open `aiUsage` in the Firestore rules.
 - Show daily totals, so opening the page doesn't read every call.
 
@@ -260,7 +259,7 @@ A private web page, which can later be part of the Percoso website.
 - Add server-side usage enforcement before commercial launch; do not trust client-side counters.
 - Consider separate internal abuse and cost controls for Teach Me, evaluation, and other model operations without exposing API-call accounting to the learner.
 - Determine final allowances and paid pricing from measured real-world model usage and costs during testing.
-- Measurement is in place: every OpenAI call writes an `aiUsage` document (server-only) with the stage, exercise type, learner, and token counts, plus an estimated cost once `functions/src/usage/pricing.ts` is filled in. `learnerId` is the signed-in user's uid, and a per-user daily cap (`usageDaily`) guards cost.
+- Measurement is in place: every OpenAI call writes an `aiUsage` document (server-only) with the stage, exercise type, learner, and token counts, plus an estimated cost from the prices in `functions/src/usage/pricing.ts`. `learnerId` is the signed-in user's uid, and a per-user daily cap (`usageDaily`) guards cost.
 
 ## 7. Before release
 

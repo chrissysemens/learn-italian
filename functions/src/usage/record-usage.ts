@@ -9,7 +9,7 @@ interface ResponseUsage {
     input_tokens: number;
     output_tokens: number;
     total_tokens: number;
-    input_tokens_details?: { cached_tokens?: number } | null;
+    input_tokens_details?: { cached_tokens?: number; cache_write_tokens?: number } | null;
     output_tokens_details?: { reasoning_tokens?: number } | null;
 }
 
@@ -31,8 +31,14 @@ export const estimateCostUsd = (model: string, usage: ResponseUsage): number | n
     const price = modelPricing[model];
     if (!price) return null;
     const cached = usage.input_tokens_details?.cached_tokens ?? 0;
-    const uncached = Math.max(0, usage.input_tokens - cached);
-    return (uncached * price.input + cached * price.cachedInput + usage.output_tokens * price.output) / 1_000_000;
+    const written = usage.input_tokens_details?.cache_write_tokens ?? 0;
+    const uncached = Math.max(0, usage.input_tokens - cached - written);
+    return (
+        uncached * price.input
+        + cached * price.cachedInput
+        + written * price.cacheWrite
+        + usage.output_tokens * price.output
+    ) / 1_000_000;
 };
 
 /**
@@ -61,6 +67,7 @@ export const recordUsage = async (
             attempt: context.attempt ?? 1,
             inputTokens: usage.input_tokens,
             cachedInputTokens: usage.input_tokens_details?.cached_tokens ?? 0,
+            cacheWriteTokens: usage.input_tokens_details?.cache_write_tokens ?? 0,
             outputTokens: usage.output_tokens,
             reasoningTokens: usage.output_tokens_details?.reasoning_tokens ?? 0,
             totalTokens: usage.total_tokens,
