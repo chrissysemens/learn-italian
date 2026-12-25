@@ -69,11 +69,11 @@ A small teacher's hat button near the exercise. The full notes are in `TODO.md`,
 
 ## Moving up a level
 
-A learner is ready for the next level when **every bar is at 80 or above, held for 5 practice days**.
+A learner is ready for the next level when **every bar is at 75 or above, held for 5 practice days**.
 
 - **Every bar, not the average.** An average would hide a weak area.
-- **80, not 100.** One mistake would knock a full bar down.
-- **Practice days, not calendar days.** A practice day is a day with at least one evaluated exercise. If any bar is below 80 at the end of a practice day, the count restarts.
+- **75, not 100.** One mistake would knock a full bar down.
+- **Practice days, not calendar days.** A practice day is a day with at least one evaluated exercise. If any bar is below 75 at the end of a practice day, the count restarts.
 
 Then show a congratulations splash and ask "Vuoi passare ad A2?". The learner can say no and ask again later.
 
@@ -81,7 +81,7 @@ Then show a congratulations splash and ask "Vuoi passare ad A2?". The learner ca
 
 ### How long A1 would take
 
-Simulated with the app's current mastery and selection rules, 32 A1 skills and 12 exercises a day, all unassisted:
+First simulated with the original rules (threshold 80, 5 points per answer, skills picked almost evenly), 32 A1 skills and 12 exercises a day, all unassisted:
 
 | Answers right | 1 skill per exercise | 2 skills per exercise |
 |---|---|---|
@@ -93,14 +93,22 @@ These are medians of 25 runs, and only a rough guide: real evaluations give part
 
 If real use turns out slower, change how skills are chosen first. Exercises are currently picked almost evenly, so finished skills keep coming up. Favouring bars below 80 cut the 85% case from 113 days to 84.
 
-**Now built:** skills at 80 or above come up about a third as often. Simulated again with the real code and one skill per exercise, A1 takes about 64 practice days at 95% right, 87 at 85% and 128 at 75%.
+**Now built:** finished skills come up about a third as often. On 2026-12-25 the threshold also went from 80 to 75, and bars now move 7.5 points per answer instead of 5. Practice days to finish A1, simulated with the app's own code, one skill per exercise and 12 exercises a day:
+
+| Answers right | 80, 5 points | 75, 7.5 points |
+|---|---|---|
+| 95% | 64 | 44 |
+| 85% | 84 | 60 |
+| 75% | 128 | 87 |
+
+Lowering the threshold alone hardly helped (84 to 83 days at 85% right). The bigger steps made the difference. The cost: a wrong answer also takes off more, and about 10 right answers finish a skill instead of 16.
 
 ## Moving back
 
 **Offer, never force.** Struggling a little is part of learning, so this should be rare. It's the reverse of moving up: when **every bar is under 10 for 5 practice days in a row**, ask whether they'd like to go over the previous level again.
 
 - **Only skills tried at least 5 times count, and there must be at least 5 of them.** New bars start at 0, so without this, learners who are doing fine would be offered a move back in their first week.
-- Simulated over 40 days at 12 exercises a day, it's offered to nobody who gets 60% or more right, about 1% of those who get half right, 2% at 40% and 21% at 30%. Under 20 would have offered it to about 40% of those who get half right, which was too often.
+- Simulated over 40 days at 12 exercises a day, it's offered to almost nobody who gets 40% or more right, and to about 5% of those who get 30% right. It was 21% at 30% right before bars moved 7.5 points per answer.
 - After "no thanks" or "not yet", don't ask again for 14 days.
 - Learners can switch level themselves at any time from the menu, including ahead. Bars for every level are kept.
 

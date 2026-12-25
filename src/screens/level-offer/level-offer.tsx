@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import type { CefrLevel } from '../../../types';
 import { Cue, InstrumentShell, Prompt } from '../../components/instrument';
 import type { LevelOffer } from '../../domain';
+import { READY_MASTERY } from '../../services/learning/level-progress';
 import { colours } from '../../theme/colours';
 import { typography } from '../../theme/typography';
 
@@ -51,7 +52,7 @@ export const LevelOfferScreen = ({ name, offer, from, to, busy, error, onAccept,
             {up && <Prompt style={styles.congratulations}>{`Complimenti, ${name}!`}</Prompt>}
             <Text style={styles.paragraph}>
                 {up
-                    ? `Every ${from} skill has stayed at 80 or above for five practice days. You did that slowly and properly.`
+                    ? `Every ${from} skill has stayed at ${READY_MASTERY} or above for five practice days. You did that slowly and properly.`
                     : `${from} is a big step, and finding it hard is part of learning. Some time back at ${to} might make it easier.`}
             </Text>
 

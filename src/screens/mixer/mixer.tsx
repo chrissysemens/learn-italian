@@ -2,6 +2,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import type { Competency, CompetencyProgress } from '../../domain';
 import { InstrumentShell, Meter, Note, Strong } from '../../components/instrument';
+import { READY_MASTERY } from '../../services/learning/level-progress';
 import { colours } from '../../theme/colours';
 import { typography } from '../../theme/typography';
 
@@ -70,7 +71,7 @@ export const MixerScreen = ({ level, competencies, progress, onClose }: Props) =
                             <Strong>{row.name.toLowerCase()}</Strong>
                         </Text>
                     ))}
-                    . Skills below 80 come up more often.
+                    . Skills below {READY_MASTERY} come up more often.
                 </Note>
             )}
         </InstrumentShell>
