@@ -9,6 +9,7 @@ import { LetterGrid } from '../../components/word-search/letter-grid';
 import { WordMeaning } from '../../components/word-search/word-meaning';
 import type { MeaningStage } from '../../components/word-search/word-meaning';
 import { WordSlots } from '../../components/word-search/word-slots';
+import { SomethingWrong } from '../../components/something-wrong';
 import type { ExerciseScreenProps } from '../../exercises/exercise-module';
 import type { WordSearchProgress } from '../../exercises/word-search';
 import { colours } from '../../theme/colours';
@@ -24,6 +25,7 @@ export const WordSearchScreen = ({
     onChange,
     onSkip,
     onNext,
+    onReport,
     busy,
     error,
     shell,
@@ -106,6 +108,9 @@ export const WordSearchScreen = ({
                     onSubmit={check}
                     onFocusChange={setFocused}
                 />
+                {stage !== 'asking' && (
+                    <SomethingWrong onPress={() => onReport({ word: asking, typed: answer, stage })} />
+                )}
             </InstrumentShell>
         );
     }
@@ -145,6 +150,7 @@ export const WordSearchScreen = ({
                 disabled={finished || busy || matched !== null}
             />
             <WordSlots words={puzzle.words} found={found} hinted={hinted} />
+            <SomethingWrong onPress={() => onReport()} />
             {error && <Text style={styles.error}>{error}</Text>}
         </InstrumentShell>
     );

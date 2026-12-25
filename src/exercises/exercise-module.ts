@@ -24,6 +24,8 @@ export interface ExerciseScreenProps<Content, Answer> {
     onSkip: () => void;
     /** Offered once isAnswerReady() is true. */
     onNext: () => void;
+    /** Opens the report screen, with anything useful that isn't in `answer`. */
+    onReport: (context?: Record<string, unknown>) => void;
     /** The next exercise is on its way. */
     busy: boolean;
     error: string | null;

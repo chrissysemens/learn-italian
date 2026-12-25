@@ -26,15 +26,17 @@ import type { KeyProps } from '../../components/instrument';
 import { colours } from '../../theme/colours';
 import { useAppFonts } from '../../theme/fonts';
 import { MixerScreen } from '../mixer/mixer';
+import { ReportScreen } from '../report/report';
 import { WordSearchScreen } from '../word-search/word-search';
 
-const PAGES: { channel: ExerciseType | 'mixer' }[] = [
+const PAGES: { channel: ExerciseType | 'mixer' | 'report' }[] = [
     { channel: 'word_search' },
     { channel: 'translate_en_it' },
     { channel: 'translate_it_en' },
     { channel: 'respond' },
     { channel: 'describe' },
     { channel: 'review' },
+    { channel: 'report' },
     { channel: 'mixer' },
 ];
 
@@ -90,11 +92,16 @@ const Gallery = () => {
                 onChange={setProgress}
                 onSkip={leave}
                 onNext={leave}
+                onReport={() => go(PAGES.findIndex(item => item.channel === 'report'))}
                 busy={false}
                 error={null}
                 shell={{ level: 'A1', status }}
             />
         );
+    }
+
+    if (channel === 'report') {
+        return <ReportScreen level="A1" source="review" onSend={async () => {}} onClose={() => go(page + 1)} />;
     }
 
     if (channel === 'mixer') {

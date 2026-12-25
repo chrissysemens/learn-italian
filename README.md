@@ -277,7 +277,10 @@ aiUsage/{autoId}
 usageDaily/{uid}_{yyyy-mm-dd}
 emailOtp/{sha256(email)}
 emailOtpDaily/{yyyy-mm-dd}
+mistakeReports/{autoId}
 ```
+
+`mistakeReports` holds "Something wrong?" reports, written only by the `reportMistake` function. Each has the reason, an optional note, and the exercise, answer and evaluation as JSON in `details`. They start with `status: 'new'`. Read them in the Firebase console until the dashboard exists.
 
 `aiUsage` is written only by the Cloud Functions, one document per OpenAI call. Each document holds `stage`, `model`, `exerciseType`, `learnerId`, token counts and `estimatedCostUsd`. Clients can't read it, because the rules only open `learners/`. Set model prices in `functions/src/usage/pricing.ts` to get cost estimates.
 

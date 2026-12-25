@@ -1,3 +1,4 @@
+import type { ReportReason, ReportSource } from '@percoso/shared';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
     Animated,
@@ -29,12 +30,14 @@ import { dailyLimitReached, wordSearchUnavailable } from '../../services/exercis
 import { loadExercise, saveExercise } from '../../services/exercise/saved-exercise';
 import { functionErrorMessage } from '../../services/exercise/function-error-message';
 import { lessonService } from '../../services/lesson/lesson-service-instance';
+import { sendReport } from '../../services/report/send-report';
 import { reportError } from '../../services/monitoring/sentry';
 import { availableExerciseTypes, getExerciseModule } from '../../exercises/registry';
 import { PastMistake } from '../../components/exercises/past-mistake';
 import type { ReviewMeter } from '../../components/exercises/review';
 import { InstrumentShell, TeachMe } from '../../components/instrument';
 import type { KeyProps } from '../../components/instrument';
+import { SomethingWrong } from '../../components/something-wrong';
 import { Loading } from '../../components/loading';
 import { colours } from '../../theme/colours';
 import { typography } from '../../theme/typography';
@@ -43,6 +46,7 @@ import { MenuScreen } from '../menu/menu';
 import { JournalScreen } from '../journal/journal';
 import { LessonScreen } from '../lesson/lesson';
 import { MixerScreen } from '../mixer/mixer';
+import { ReportScreen } from '../report/report';
 import { dailyReadout, ScoreScreen } from '../score/score';
 import { WelcomeScreen } from '../welcome/welcome';
 
@@ -94,6 +98,8 @@ export const HomeScreen = ({ learner, onSignOut, onLevelChange }: Props) => {
     /** The current exercise's lesson. Reopening it doesn't write a new one. */
     const [lesson, setLesson] = useState<NewLesson | Lesson | null>(null);
     const [lessonError, setLessonError] = useState<string | null>(null);
+    /** What a "Something wrong?" report is about, while its screen is open. */
+    const [reporting, setReporting] = useState<{ source: ReportSource; context: Record<string, unknown> } | null>(null);
     /** The learner has read a lesson for this exercise, so the attempt doesn't move the bars. */
     const [assisted, setAssisted] = useState(false);
 
@@ -484,6 +490,17 @@ export const HomeScreen = ({ learner, onSignOut, onLevelChange }: Props) => {
         await generateExercise();
     };
 
+    const report = async (reason: ReportReason, note: string) => {
+        if (!exercise || !reporting) return;
+        try {
+            await sendReport({ ...reporting, reason, note, exercise });
+        } catch (err) {
+            console.error('Sending report failed', err);
+            reportError(err, { stage: 'report-mistake', type: exercise.type });
+            throw err;
+        }
+    };
+
     const openMixer = async () => {
         try {
             setMixerProgress(await progressRepo.getByLearner(learner.id));
@@ -558,6 +575,18 @@ export const HomeScreen = ({ learner, onSignOut, onLevelChange }: Props) => {
         return <JournalScreen learnerId={learner.id} onClose={() => setShowJournal(false)} />;
     }
 
+    // Before the lesson, so closing it goes back there.
+    if (reporting && exercise) {
+        return (
+            <ReportScreen
+                level={learner.currentLevel}
+                source={reporting.source}
+                onSend={report}
+                onClose={() => setReporting(null)}
+            />
+        );
+    }
+
     if (showLesson && exercise) {
         return (
             <LessonScreen
@@ -567,6 +596,7 @@ export const HomeScreen = ({ learner, onSignOut, onLevelChange }: Props) => {
                 error={lessonError}
                 onRetry={() => void openLesson()}
                 onBack={() => setShowLesson(false)}
+                onReport={() => setReporting({ source: 'lesson', context: { lesson: lesson?.content } })}
             />
         );
     }
@@ -619,6 +649,7 @@ export const HomeScreen = ({ learner, onSignOut, onLevelChange }: Props) => {
                 }}
                 onSkip={() => void skip()}
                 onNext={() => void nextExercise()}
+                onReport={context => setReporting({ source: 'word_search', context: { answer, ...context } })}
                 busy={generating || transitioning}
                 error={error}
                 shell={shell}
@@ -685,6 +716,10 @@ export const HomeScreen = ({ learner, onSignOut, onLevelChange }: Props) => {
                                 />
                             )}
                             <module.Review content={content} answer={answer} result={result} meters={meters} />
+                            <SomethingWrong
+                                onPress={() => setReporting({ source: 'review', context: { answer, evaluation: result, assisted } })}
+                                aiNotice
+                            />
                         </>
                     ) : (
                         <module.View

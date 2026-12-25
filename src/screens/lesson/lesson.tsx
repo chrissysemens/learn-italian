@@ -4,6 +4,7 @@ import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { InstrumentShell } from '../../components/instrument';
 import type { KeyProps } from '../../components/instrument';
 import { LessonBody } from '../../components/lesson-body';
+import { SomethingWrong } from '../../components/something-wrong';
 import { colours } from '../../theme/colours';
 import { typography } from '../../theme/typography';
 
@@ -16,10 +17,11 @@ interface Props {
     error: string | null;
     onRetry: () => void;
     onBack: () => void;
+    onReport: () => void;
 }
 
 /** Teach Me: key words, the rule and examples, then back to the exercise. */
-export const LessonScreen = ({ level, lesson, sequence, error, onRetry, onBack }: Props) => {
+export const LessonScreen = ({ level, lesson, sequence, error, onRetry, onBack, onReport }: Props) => {
     const keys: KeyProps[] = [
         { label: 'BACK', glyph: '←', hint: 'Back to the exercise', onPress: onBack, hot: lesson !== null },
     ];
@@ -38,7 +40,12 @@ export const LessonScreen = ({ level, lesson, sequence, error, onRetry, onBack }
                 </View>
             )}
 
-            {lesson && <LessonBody lesson={lesson} />}
+            {lesson && (
+                <>
+                    <LessonBody lesson={lesson} />
+                    <SomethingWrong onPress={onReport} aiNotice />
+                </>
+            )}
         </InstrumentShell>
     );
 };
