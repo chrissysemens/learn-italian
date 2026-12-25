@@ -5,7 +5,7 @@ Last reviewed 2026-12-24. Progression (the day, Teach Me, moving up and back) is
 Agreed with the founder on 2026-12-24. The first progression list (welcome card, Teach Me, journal, daily count, Ripasso, levels) is built; see Done.
 
 1. **Test with an Italian speaker (from 2026-12-26).** Do about 30 exercises, some with deliberate mistakes. Note unnatural sentences, wrong corrections and unfair marks. Check the A1 and A2 word lists and the A2 skills too.
-2. **Say that AI is used, and let learners report mistakes** (section 3).
+2. **Use the mistake reports** (section 3). Collecting them is built; decide how to feed them back.
 3. **Spending dashboard** (section 6).
 4. **Try it with 3 to 5 other people**, and watch where they get stuck.
 
@@ -132,8 +132,9 @@ The AI writes the exercises and marks the answers, so some will be wrong. Say so
 
 - Done: the notice is on the welcome card, About, the review and the lesson. "Something wrong?" is on the review, the lesson and the word search, and saves the whole exercise to `mistakeReports`.
 - Still to do: say it on the website and store listing too.
-- A reported mark shouldn't count against the learner. Decide whether to undo its change to the bars straight away or after someone has checked it.
+- Decided 2026-12-25: a report never changes the bars. The result stands, and reports are used to spot patterns and prevent repeats.
 - **Fixing them:** read the reports in the dashboard. Correct word lists directly, and turn repeated mistakes into prompt rules or examples.
+- **To discuss:** a "be careful" list of confirmed mistakes, written by us and added to the prompts. For now, reports are only collected.
 - **Feeding them back:** keep confirmed mistakes as a test set, and run it whenever a prompt or the model changes. Never put a learner's note straight into a prompt: someone has to check it first.
 - Check Google Play's rules on AI-generated content, which may require a way to report it in the app.
 
