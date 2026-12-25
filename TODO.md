@@ -6,9 +6,8 @@ Agreed with the founder on 2026-12-24. The first progression list (welcome card,
 
 1. **Test with an Italian speaker (from 2026-12-26).** Do about 30 exercises, some with deliberate mistakes. Note unnatural sentences, wrong corrections and unfair marks. Check the A1 and A2 word lists and the A2 skills too.
 2. **Say that AI is used, and let learners report mistakes** (section 3).
-3. **Shorten the time to finish a level** (section 5).
-4. **Spending dashboard** (section 6).
-5. **Try it with 3 to 5 other people**, and watch where they get stuck.
+3. **Spending dashboard** (section 6).
+4. **Try it with 3 to 5 other people**, and watch where they get stuck.
 
 Small jobs to fit in between:
 
@@ -106,7 +105,7 @@ Populate competency-specific `errorRules` for the A1 curriculum. So far only `a1
 
 ### Which skills come up
 
-- Done: skills at 80 or above come up about a third as often (`build-competency-candiates.ts`).
+- Done: skills at 75 or above come up about a third as often (`build-competency-candiates.ts`).
 
 ### Conversation (Dialogo) partner behaviour by level
 
@@ -215,25 +214,10 @@ V1 heuristic:
 
 - Positive competency evidence plus absence of a particular error is a reasonable heuristic for now.
 
-### Shorten the time to finish a level
+### Time to finish a level
 
-A1 takes too long. Lowering the 80 threshold was the first idea, but simulations show **it hardly helps. How far a bar moves per answer matters much more.**
-
-Practice days to finish A1 at 12 exercises a day (medians of 60 runs of the app's own code):
-
-| Setting | 95% right | 85% right | 75% right |
-|---|---|---|---|
-| Now: 80, bars move 5 points | 64 | 84 | 128 |
-| Threshold 75 | 62 | 83 | 124 |
-| Threshold 70 | 59 | 79 | 122 |
-| 80 held for 3 days instead of 5 | 62 | 82 | 126 |
-| 80, bars move 7.5 points | 47 | 62 | 94 |
-| **75, bars move 7.5 points** | **44** | **58** | **89** |
-| 80, bars move 10 points | 36 | 47 | 76 |
-
-- Suggested: threshold 75 and 7.5 points (`READY_MASTERY` in `level-progress.ts`, `BASE_MASTERY_CHANGE` in `calculate-mastery.ts`). Not agreed yet.
-- Bigger steps also make a wrong answer cost more, and mean fewer right answers prove a skill: about 10 instead of 16. Re-check the "under 10" rule for moving back if this changes.
-- Learners should also feel progress before the end of a level, for example when a skill first reaches the threshold.
+- Done (agreed 2026-12-25): a skill is finished at 75 instead of 80, and bars move 7.5 points per answer instead of 5. At 12 exercises a day and 85% right, A1 takes about 60 practice days instead of 84. Details in `docs/progression.md`.
+- Learners should also feel progress before the end of a level, for example when a skill first reaches 75.
 
 ## 6. Usage and subscriptions before commercial launch
 

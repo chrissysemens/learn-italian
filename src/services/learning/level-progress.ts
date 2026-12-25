@@ -1,8 +1,8 @@
 import type { CompetencyProgress } from '../../domain/competency-progress';
 import type { LevelOffer, LevelProgress } from '../../domain/level-progress';
 
-/** Every bar at 80 or above, for this many practice days, means ready to move up. */
-export const READY_MASTERY = 80;
+/** Every bar at 75 or above, for this many practice days, means ready to move up. */
+export const READY_MASTERY = 75;
 const DAYS_IN_A_ROW = 5;
 
 /**

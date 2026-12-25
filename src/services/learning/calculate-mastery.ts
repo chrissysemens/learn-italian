@@ -1,6 +1,6 @@
 import { ExerciseDifficulty } from '../../../types';
 
-const BASE_MASTERY_CHANGE = 0.05;
+const BASE_MASTERY_CHANGE = 0.075;
 
 const difficultyWeights = {
   easy: {
