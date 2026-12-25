@@ -83,6 +83,18 @@ export type {
     LessonContent,
 } from './schemas/lesson-content-schema';
 
+// "Something wrong?" reports
+export {
+    mistakeReportSchema,
+    REPORT_NOTE_MAX_CHARS,
+} from './schemas/mistake-report-schema';
+
+export type {
+    MistakeReport,
+    ReportReason,
+    ReportSource,
+} from './schemas/mistake-report-schema';
+
 // Exercise evaluation
 export {
     completeEvaluationSchema,

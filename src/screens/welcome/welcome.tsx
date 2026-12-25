@@ -16,6 +16,7 @@ const PARAGRAPHS = [
     "You'll get stuck. That's where the learning happens.",
     "When you don't know something, stop and go and find it: a dictionary, a translation site, a friend. Say it out loud. Try to remember it before you move on.",
     'A few exercises done slowly beat fifty done fast.',
+    'AI writes the exercises, lessons and feedback, so some will have mistakes. If something looks off, tap "Something wrong?" and we\'ll check it.',
 ];
 
 /**

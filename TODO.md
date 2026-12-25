@@ -131,9 +131,8 @@ Further up the ladder:
 
 The AI writes the exercises and marks the answers, so some will be wrong. Say so openly, and make it easy to tell us.
 
-- **Notice:** say that exercises, feedback and lessons are written by AI and can contain mistakes. Put it on the welcome card and About, and a short line near the review. The website and store listing should say it too.
-- **Report:** a small "Something wrong?" on the review, the lesson and the word search. Offer a few reasons (the Italian is wrong, my answer was right, the explanation is wrong, something else) and an optional note.
-- Save the whole exercise with each report: content, answer, evaluation, level, skill, type and model. Otherwise it can't be looked into.
+- Done: the notice is on the welcome card, About, the review and the lesson. "Something wrong?" is on the review, the lesson and the word search, and saves the whole exercise to `mistakeReports`.
+- Still to do: say it on the website and store listing too.
 - A reported mark shouldn't count against the learner. Decide whether to undo its change to the bars straight away or after someone has checked it.
 - **Fixing them:** read the reports in the dashboard. Correct word lists directly, and turn repeated mistakes into prompt rules or examples.
 - **Feeding them back:** keep confirmed mistakes as a test set, and run it whenever a prompt or the model changes. Never put a learner's note straight into a prompt: someone has to check it first.
