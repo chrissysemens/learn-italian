@@ -107,7 +107,6 @@ If real use turns out slower, change how skills are chosen first. Exercises are 
 ## Needed before this can ship
 
 - **Keep the current exercise.** The app generates a new exercise every time it opens. Once exercises are counted, reopening the app would use one up. Save the unfinished exercise and restore it.
-- **Model prices** in `functions/src/usage/pricing.ts`, to work out cost per exercise.
 
 ## Still to decide
 
