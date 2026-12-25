@@ -6,7 +6,7 @@ Agreed with the founder on 2026-12-24. The first progression list (welcome card,
 
 1. **Test with an Italian speaker (from 2026-12-26).** Do about 30 exercises, some with deliberate mistakes. Note unnatural sentences, wrong corrections and unfair marks. Check the A1 and A2 word lists and the A2 skills too.
 2. **Say that AI is used, and let learners report mistakes** (section 3).
-3. **Spending dashboard** (section 6).
+3. **Use the spending dashboard** (section 6) to settle the free and Pro limits.
 4. **Try it with 3 to 5 other people**, and watch where they get stuck.
 
 Small jobs to fit in between:
@@ -223,12 +223,8 @@ V1 heuristic:
 
 ### Spending dashboard
 
-A private web page, which can later be part of the Percoso website.
-
-- Start with charts of requests, tokens and total cost per day, split by stage and exercise type. Then cost per exercise and per learner, active learners, and mistake reports.
-- The data is already in `aiUsage`, and new calls record an estimated cost from the prices in `functions/src/usage/pricing.ts`. Calls made before the prices went in have token counts only, so work out their cost from those.
-- Lock it down on the server, not only by hiding the page: sign in with Firebase, and have the function check the founder's account. Don't open `aiUsage` in the Firestore rules.
-- Show daily totals, so opening the page doesn't read every call.
+- Done: a private page (`dashboard/`, set up as described in the README) with requests, tokens and cost per day by stage, cost per exercise type and per learner, and the latest mistake reports. The `spendingDashboard` function only answers the founder's account.
+- Later: mark reports as checked, and move it to the Percoso website if that's handier.
 
 ### Free and Pro
 
