@@ -58,6 +58,19 @@ export type {
     RespondAnswer,
 } from './domain/exercises/respond-answer';
 
+// Descrivi: write about one of our own pictures
+export {
+    describeContentSchema,
+    describeEvaluationSchema,
+    sceneSchema,
+} from './schemas/describe-schemas';
+
+export type {
+    DescribeEvaluation,
+    DescribeExerciseContent,
+    Scene,
+} from './schemas/describe-schemas';
+
 // Conversation: a short role-play with an Italian partner
 export {
     conversationContentSchema,

@@ -262,6 +262,14 @@ Each type is self-contained. To add one:
 
 Home picks among registered types automatically and stays type-agnostic.
 
+### Adding a picture (Descrivi)
+
+1. Draw it in `src/components/scenes/drawings.ts`, with the kit in `draw.ts`. One orange object per picture.
+2. Add its facts to `src/curriculum/A1/scenes.json` under the same id: a short English description for the marker, and useful Italian words with their articles.
+3. Release the app, then deploy the functions, which choose the pictures.
+
+To see them all, run the UI gallery and press PICTURE on the Descrivi page.
+
 ## Firestore Collections
 
 The current data model uses:
@@ -273,6 +281,7 @@ learners/{uid}/errors/{competencyId}__{errorType}
 learners/{uid}/lessons/{autoId}
 learners/{uid}/counters/lessons
 learners/{uid}/days/{yyyy-mm-dd}
+learners/{uid}/scenes/{yyyy-mm-dd}
 aiUsage/{autoId}
 usageDaily/{uid}_{yyyy-mm-dd}
 emailOtp/{sha256(email)}
