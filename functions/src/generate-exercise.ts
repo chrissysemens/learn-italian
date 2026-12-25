@@ -19,6 +19,7 @@ import {
 } from './errors';
 import { requireUid } from './auth';
 import { wordSearchLevel } from './daily-word-search';
+import { giveScene } from './give-scene';
 import { giveWordSearch } from './give-word-search';
 import { assertWithinDailyLimit } from './usage/daily-limit';
 import { releaseExercise, takeExercise, type DailyExercises } from './usage/daily-exercises';
@@ -50,6 +51,11 @@ export const generateExercise = onCall(
             // Already made overnight, so there's nothing to generate.
             if (request.data?.type === 'word_search') {
                 return await giveWordSearch(uid, wordSearchLevel(request.data?.level));
+            }
+
+            // Our own pictures and questions, so nothing to generate here either.
+            if (request.data?.type === 'describe') {
+                return await giveScene(uid, request.data?.level);
             }
 
             const openai = new OpenAI({

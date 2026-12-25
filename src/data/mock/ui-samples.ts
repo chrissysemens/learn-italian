@@ -1,4 +1,6 @@
-import type { DescribeContent } from '../../components/exercises/describe';
+import type { DescribeExerciseContent } from '@percoso/shared';
+
+import a1Scenes from '../../curriculum/A1/scenes.json';
 import type { RespondContent } from '../../components/exercises/respond';
 import type { ReviewMark, ReviewMeter } from '../../components/exercises/review';
 
@@ -20,12 +22,12 @@ export const sampleRespond: RespondContent = {
     starter: 'Ieri sera ho…',
 };
 
-export const sampleDescribe: DescribeContent = {
-    instruction: 'Descrivi la scena.',
-    scene: 'A café table with an espresso cup and a bottle; a waiter stands to the right.',
-    targets: ["c'è / ci sono", 'il cameriere', 'la tazzina'],
-    requirement: '≥ 2 frasi',
-};
+export const sampleDescribe: DescribeExerciseContent[] = a1Scenes.map(scene => ({
+    scene,
+    question: 'Che cosa vedi?',
+    instruction: 'Write one or two sentences about what you can see.',
+    competencyIds: ['a1-existence-location'],
+}));
 
 export const sampleReview: {
     source: string;

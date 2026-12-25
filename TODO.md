@@ -17,7 +17,7 @@ Small jobs to fit in between:
 # Done
 
 - Welcome card, Teach Me and the journal, resuming an unfinished exercise, the daily count and score screen, Ripasso, the daily word search, and moving between A1 and A2. Still to watch: that lessons never give the answer away.
-- Exercise types: Completa, translation both ways, Rispondi (on-device speech) and Dialogo. Adding a type is described in the README.
+- Exercise types: Completa, translation both ways, Rispondi (on-device speech), Dialogo and Descrivi. Adding a type is described in the README.
 - Sign-in with Google or an emailed code, a one-time name step, and sign-out.
 - Firestore rules: learners can only reach their own data. AI functions require sign-in and have a daily call cap.
 - Error reporting with Sentry, and token logging for every AI call.
@@ -74,10 +74,11 @@ Populate competency-specific `errorRules` for the A1 curriculum. So far only `a1
 - Allow exercise types to have distinct compositions while sharing the same visual language (`InstrumentShell`).
 - Later: an optional light "paper" variant using the same layout and tokens.
 
-### Describe images
+### Descrivi pictures
 
-- Generate an accompanying image per Describe exercise in the house style: thin off-white line-art on the dark surface, one signal-orange accent on the subject, no fills, text or shading.
-- Until then, `Scope` draws a placeholder; pass `imageUri` when images exist.
+- Done: 30 A1 pictures, drawn in code (`src/components/scenes`), with facts and useful words in `src/curriculum/A1/scenes.json`. At most one a day, no repeats until all 30 have been seen, and a different question when one comes back. The Italian is marked, not how the picture is read.
+- Have an Italian speaker check the useful words.
+- Next: about 30 for A2, with questions such as "what happened before this?" for the past tenses. Until then, A2 learners don't get pictures.
 
 ### Answer focus mode
 
@@ -297,7 +298,6 @@ These are useful experiments or analytics once the product has real usage data.
 - **New types for higher levels:** A2 can probably use the current types. B1 and up may need new ones for opinions, storytelling and register. Add them as each level needs them.
 - Listening-only mode for Rispondi and Dialogo.
 - **Speaking.** A phone can usually turn speech into text, which would show whether the words were understood. Judging pronunciation is much harder. Look at this after the first release.
-- Descrivi: settle whether a picture has one clear answer or several acceptable ones before generating images.
 
 ## Level checkpoint
 

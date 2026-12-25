@@ -80,6 +80,7 @@ export class FirebaseExerciseGenerator
         return {
             ...baseExercise,
             type: request.type,
+            ...(module.competencyIdsOf ? { competencyIds: module.competencyIdsOf(content) } : {}),
             prompt: module.promptOf(content),
             content,
             ...(review ? { review } : {}),

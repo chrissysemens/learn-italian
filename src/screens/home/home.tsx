@@ -26,13 +26,13 @@ import { selectTopic } from '../../services/learning/select-topic';
 import type { MasteryChange } from '../../services/learning/learning-service';
 import { learningService } from '../../services/learning/learning-service-instance';
 import { FirebaseExerciseEvaluator } from '../../services/exercise/firebase-exercise-evaluator';
-import { dailyLimitReached, wordSearchUnavailable } from '../../services/exercise/daily-exercises';
+import { dailyLimitReached, nothingToday } from '../../services/exercise/daily-exercises';
 import { loadExercise, saveExercise } from '../../services/exercise/saved-exercise';
 import { functionErrorMessage } from '../../services/exercise/function-error-message';
 import { lessonService } from '../../services/lesson/lesson-service-instance';
 import { sendReport } from '../../services/report/send-report';
 import { reportError } from '../../services/monitoring/sentry';
-import { availableExerciseTypes, getExerciseModule } from '../../exercises/registry';
+import { availableExerciseTypes, getExerciseModule, onceADay } from '../../exercises/registry';
 import { PastMistake } from '../../components/exercises/past-mistake';
 import type { ReviewMeter } from '../../components/exercises/review';
 import { InstrumentShell, TeachMe } from '../../components/instrument';
@@ -108,8 +108,8 @@ export const HomeScreen = ({ learner, onSignOut, onLevelChange }: Props) => {
     const currentExerciseId = useRef<string | null>(null);
     const generationInProgress = useRef(false);
     const submissionInProgress = useRef(false);
-    /** The day the word search was given or refused, to stop asking for it. */
-    const wordSearchDay = useRef<string | null>(null);
+    /** The day each once-a-day type was last given or refused, to stop asking for it. */
+    const givenOn = useRef<Partial<Record<ExerciseType, string>>>({});
     const exerciseOpacity = useRef(new Animated.Value(1)).current;
 
     const module = exercise ? getExerciseModule(exercise.type) : null;
@@ -172,27 +172,26 @@ export const HomeScreen = ({ learner, onSignOut, onLevelChange }: Props) => {
                 },
             );
 
-            const otherTypes = availableExerciseTypes.filter(item => item !== 'word_search');
-            const type = selectExerciseType(
-                review ? reviewTypesFor(review)
-                    : wordSearchDay.current === todayKey() ? otherTypes
-                        : availableExerciseTypes,
-            );
+            const available = (): ExerciseType[] => availableExerciseTypes
+                .filter(item => givenOn.current[item] !== todayKey());
 
-            let generated: Exercise;
-            try {
-                generated = await generate(type);
-            } catch (err) {
-                // The server gives each learner the day's word search only once.
-                if (type !== 'word_search' || dailyLimitReached(err)) throw err;
-                if (!wordSearchUnavailable(err)) {
-                    console.error('Word search failed', err);
-                    reportError(err, { stage: 'word-search', level: learner.currentLevel });
+            let type = selectExerciseType(review ? reviewTypesFor(review) : available());
+            let generated: Exercise | null = null;
+            while (!generated) {
+                try {
+                    generated = await generate(type);
+                } catch (err) {
+                    // Some types come at most once a day. If this one isn't available, pick another.
+                    if (!onceADay.includes(type) || dailyLimitReached(err)) throw err;
+                    if (!nothingToday(err)) {
+                        console.error('Once-a-day exercise failed', err);
+                        reportError(err, { stage: type, level: learner.currentLevel });
+                    }
+                    givenOn.current[type] = todayKey();
+                    type = selectExerciseType(available());
                 }
-                wordSearchDay.current = todayKey();
-                generated = await generate(selectExerciseType(otherTypes));
             }
-            if (generated.type === 'word_search') wordSearchDay.current = todayKey();
+            if (onceADay.includes(type)) givenOn.current[type] = todayKey();
 
             const generatedModule = getExerciseModule(generated.type);
             setAnswer(generatedModule.emptyAnswer(generatedModule.contentSchema.parse(generated.content)));

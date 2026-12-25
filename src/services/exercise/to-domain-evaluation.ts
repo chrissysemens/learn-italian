@@ -1,5 +1,6 @@
 import type {
     CompleteEvaluation,
+    DescribeEvaluation,
     RespondEvaluation,
     TranslateEnItEvaluation,
 } from '@percoso/shared';
@@ -11,7 +12,7 @@ import type { Evaluation } from '../../domain';
  * fields, per-type extras) onto the domain Evaluation the learning model uses.
  */
 export const toDomainEvaluation = (
-    evaluation: CompleteEvaluation | TranslateEnItEvaluation | RespondEvaluation,
+    evaluation: CompleteEvaluation | TranslateEnItEvaluation | RespondEvaluation | DescribeEvaluation,
 ): Evaluation => ({
     score: evaluation.score,
     feedback: evaluation.feedback,
